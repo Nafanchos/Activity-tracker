@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum ReportStatus {
+  DRAFT      // Черновик (сотрудник заполняет)
+  SUBMITTED  // Отправлен руководителю
+  APPROVED   // Проверен руководителем
+}
+
+enum TaskStatus {
+  IN_PROGRESS // В работе
+  DONE        // Сделано
+  STOPPED     // Стоп
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  users    User[]
+  reports  WeekReport[]
+  docTypes DocType[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         UserRole @default(USER)
+  tenantId     String
+  createdAt    DateTime @default(now())
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reports  WeekReport[]
+
+  @@index([tenantId])
+}
+
+model DocType {
+  id        String @id @default(cuid())
+  tenantId  String
+  name      String // "ТЗ", "ПД", "РД", "ПНР", "Акт"
+  color     String? // Для UI (например, "blue", "green")
+  sortOrder Int    @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model WeekReport {
+  id          String       @id @default(cuid())
+  tenantId    String
+  userId      String
+  year        Int          // 2026
+  weekNumber  Int          // 1-52
+  status      ReportStatus @default(DRAFT)
+  submittedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks  TaskRow[]
+
+  @@unique([userId, year, weekNumber]) // Один отчёт на сотрудника в неделю
+  @@index([tenantId, year, weekNumber])
+}
+
+model TaskRow {
+  id           String     @id @default(cuid())
+  weekReportId String
+  projectLabel String     // Номер/название проекта (строка, как в Excel)
+  docType    String?    // Ссылка на справочник типов
+  quantity     Int        @default(1)
+  note         String?
+  status       TaskStatus @default(IN_PROGRESS)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  weekReport WeekReport @relation(fields: [weekReportId], references: [id], onDelete: Cascade)
+
+  @@index([weekReportId])
+}
