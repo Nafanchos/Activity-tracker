@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import Header from "@/app/components/Header";
 import * as XLSX from "xlsx";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend
-} from "recharts";
+import dynamic from "next/dynamic";
+
+const StatusChart = dynamic(() => import("@/app/components/Charts").then(m => m.StatusChart), { ssr: false });
+const DocTypeChart = dynamic(() => import("@/app/components/Charts").then(m => m.DocTypeChart), { ssr: false });
+const ProjectChart = dynamic(() => import("@/app/components/Charts").then(m => m.ProjectChart), { ssr: false });
 
 type TaskRow = {
   id: string;
@@ -28,8 +29,6 @@ const STATUS_LABELS: Record<string, string> = {
   DONE: "Сделано",
   STOPPED: "Стоп",
 };
-
-const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
 
 function getCurrentWeek() {
   const date = new Date();
@@ -209,53 +208,18 @@ export default function AdminPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                       <div className="bg-white border rounded-lg p-4 shadow-sm">
                         <h3 className="font-semibold mb-4 text-center text-gray-700">Выполнение задач</h3>
-                        <div className="h-72">
-                          <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={statusChartData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                              <XAxis dataKey="name" />
-                              <YAxis />
-                              <Tooltip />
-                              <Bar dataKey="value" name="Документов" radius={[4, 4, 0, 0]}>
-                                {statusChartData.map((entry, index) => {
-                                  const color = entry.name === "Сделано" ? "#10b981" : entry.name === "В работе" ? "#f59e0b" : "#ef4444";
-                                  return <Cell key={`cell-${index}`} fill={color} />;
-                                })}
-                              </Bar>
-                            </BarChart>
-                          </ResponsiveContainer>
-                        </div>
+                        <StatusChart data={statusChartData} />
                       </div>
 
                       <div className="bg-white border rounded-lg p-4 shadow-sm">
                         <h3 className="font-semibold mb-4 text-center text-gray-700">Типы документов</h3>
-                        <div className="h-72">
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie data={docTypeChartData} cx="50%" cy="50%" outerRadius={60} fill="#8884d8" dataKey="value" label={({ name, value }) => `${name}: ${value}`}>
-                                {docTypeChartData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                              </Pie>
-                              <Tooltip />
-                            </PieChart>
-                          </ResponsiveContainer>
-                        </div>
+                        <DocTypeChart data={docTypeChartData} />
                       </div>
                     </div>
 
-                    {/* ГРАФИК ПРОЕКТОВ С ДИНАМИЧЕСКОЙ ВЫСОТОЙ */}
                     <div className="bg-white border rounded-lg p-4 shadow-sm">
                       <h3 className="font-semibold mb-4 text-center text-gray-700">Документы по проектам</h3>
-                      <div style={{ height: Math.max(300, projectChartData.length * 45) }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={projectChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                            <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                            <XAxis type="number" />
-                            <YAxis dataKey="name" type="category" width={150} tick={{fontSize: 12}} />
-                            <Tooltip />
-                            <Bar dataKey="value" name="Документов" fill="#3b82f6" radius={[0, 4, 4, 0]} />
-                          </BarChart>
-                        </ResponsiveContainer>
-                      </div>
+                      <ProjectChart data={projectChartData} />
                     </div>
                   </div>
                 </div>

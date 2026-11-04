@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import Header from "@/app/components/Header";
 import Link from "next/link";
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  PieChart, Pie, Cell
-} from "recharts";
+import dynamic from "next/dynamic";
 
-const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
+const EmployeeChart = dynamic(() => import("@/app/components/Charts").then(m => m.EmployeeChart), { ssr: false });
+const DocTypeChart = dynamic(() => import("@/app/components/Charts").then(m => m.DocTypeChart), { ssr: false });
+const ProjectChart = dynamic(() => import("@/app/components/Charts").then(m => m.ProjectChart), { ssr: false });
 
 export default function SummaryPage() {
   const [mounted, setMounted] = useState(false);
@@ -76,61 +75,18 @@ export default function SummaryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white border rounded-lg p-4 shadow-sm">
                 <h2 className="font-semibold mb-4 text-center">Активность сотрудников</h2>
-                <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.employeeStats} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="name" tick={{fontSize: 12}} />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      <Bar dataKey="done" name="Сделано" stackId="a" fill="#10b981" />
-                      <Bar dataKey="inProgress" name="В работе" stackId="a" fill="#f59e0b" />
-                      <Bar dataKey="stopped" name="Стоп" stackId="a" fill="#ef4444" />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <EmployeeChart data={data.employeeStats} />
               </div>
 
               <div className="bg-white border rounded-lg p-4 shadow-sm">
                 <h2 className="font-semibold mb-4 text-center">Распределение по типам</h2>
-                <div className="h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie 
-                        data={data.docTypeStats} 
-                        cx="50%" 
-                        cy="50%" 
-                        labelLine={true} 
-                        label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`} 
-                        outerRadius={70} 
-                        fill="#8884d8" 
-                        dataKey="value"
-                      >
-                        {data.docTypeStats.map((entry: any, index: number) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                      </Pie>
-                      <Tooltip />
-                      <Legend verticalAlign="bottom" height={36}/>
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
+                <DocTypeChart data={data.docTypeStats} isYearly={true} />
               </div>
             </div>
 
-            {/* ДИНАМИЧЕСКАЯ ВЫСОТА ДЛЯ ГОДОВОГО ГРАФИКА */}
             <div className="bg-white border rounded-lg p-4 shadow-sm">
               <h2 className="font-semibold mb-4">Все проекты по количеству документов</h2>
-              <div style={{ height: Math.max(400, data.projectStats.length * 40) }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.projectStats} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" />
-                    <YAxis dataKey="name" type="category" width={150} tick={{fontSize: 12}} />
-                    <Tooltip />
-                    <Bar dataKey="value" name="Документов" fill="#3b82f6" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <ProjectChart data={data.projectStats} />
             </div>
           </div>
         )}
