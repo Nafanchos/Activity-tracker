@@ -83,15 +83,17 @@ model WeekReport {
 }
 
 model TaskRow {
-  id           String     @id @default(cuid())
-  weekReportId String
-  projectLabel String     // Номер/название проекта (строка, как в Excel)
-  docType    String?    // Ссылка на справочник типов
-  quantity     Int        @default(1)
-  note         String?
-  status       TaskStatus @default(IN_PROGRESS)
-  sortOrder    Int        @default(0)
-  createdAt    DateTime   @default(now())
+  id            String      @id @default(cuid())
+  weekReportId  String
+  projectLabel  String      // "Проект1" или "внепроектная задача"
+  assignedBy    String?     // НОВОЕ: "Поставил работу"
+  docType       String?     // "РД", "Отпуск" и т.д.
+  quantity      Int         @default(1) // 1 для "комплект"
+  quantityLabel String?     // НОВОЕ: хранит "комплект", если было так
+  note          String?
+  status        TaskStatus? // ИЗМЕНЕНО: теперь может быть null (для Отпуска)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
 
   weekReport WeekReport @relation(fields: [weekReportId], references: [id], onDelete: Cascade)
 

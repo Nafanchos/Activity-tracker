@@ -19,11 +19,8 @@ export async function POST(req: Request) {
     const grouped: Record<string, any> = {};
     
     for (const r of rows) {
-      // Очищаем номер недели от возможных пробелов или текста
       const weekStr = String(r.week || "").replace(/\D/g, "");
       const weekNum = parseInt(weekStr);
-      
-      // Очищаем имя
       const userName = String(r.userName || "").trim();
 
       // Пропускаем строки, где нет недели или имени
@@ -34,24 +31,44 @@ export async function POST(req: Request) {
         grouped[key] = { userName, week: weekNum, tasks: [] };
       }
       
-      // Маппинг статусов
-      let status = "IN_PROGRESS";
+      const docType = String(r.docType || "").trim();
+      
+      // 1. Обработка статуса
+      let status = "IN_PROGRESS"; // По умолчанию
       const st = String(r.status || "").toLowerCase();
-      if (st.includes("сделано") || st.includes("выполнено") || st.includes("завершено")) {
+      
+      if (docType.toLowerCase().includes("отпуск")) {
+        status = null; // Для отпуска статус пустой
+      } else if (st.includes("сделано") || st.includes("выполнено") || st.includes("завершено")) {
         status = "DONE";
       } else if (st.includes("стоп") || st.includes("отменено")) {
         status = "STOPPED";
+      } else if (st === "") {
+        status = null;
       }
 
-      // Очищаем количество
-      const qtyStr = String(r.quantity || "1").replace(/\D/g, "");
-      const qty = parseInt(qtyStr) || 1;
+      // 2. Обработка количества ("комплект" и пустые значения)
+      const qtyRaw = String(r.quantity || "").trim().toLowerCase();
+      let quantity = 1;
+      let quantityLabel = null;
+
+      if (qtyRaw.includes("комплект")) {
+        quantity = 1;
+        quantityLabel = "комплект";
+      } else if (qtyRaw !== "") {
+        const parsed = parseInt(qtyRaw.replace(/\D/g, ""));
+        quantity = isNaN(parsed) ? 1 : parsed;
+      } else {
+        quantity = 0; // Для отпуска или пустых задач
+      }
 
       grouped[key].tasks.push({
         projectLabel: String(r.project || "").trim(),
-        quantity: qty,
-        note: String(r.note || "").trim(),
-        docType: String(r.docType || "").trim(),
+        assignedBy: String(r.assignedBy || "").trim() || null,
+        quantity: quantity,
+        quantityLabel: quantityLabel,
+        note: String(r.note || "").trim() || null,
+        docType: docType || null,
         status,
       });
     }
@@ -60,7 +77,6 @@ export async function POST(req: Request) {
     for (const key in grouped) {
       const { userName, week, tasks } = grouped[key];
 
-      // Ищем сотрудника (или создаем)
       let user = await prisma.user.findFirst({
         where: { tenantId: session.user.tenantId, name: userName }
       });
@@ -79,7 +95,6 @@ export async function POST(req: Request) {
         });
       }
 
-      // Создаем или обновляем WeekReport
       const report = await prisma.weekReport.upsert({
         where: { 
           userId_year_weekNumber: { 
@@ -98,18 +113,18 @@ export async function POST(req: Request) {
         }
       });
 
-      // Удаляем старые задачи (если импортируем повторно)
       await prisma.taskRow.deleteMany({ where: { weekReportId: report.id } });
 
-      // Записываем новые
       if (tasks.length > 0) {
         await prisma.taskRow.createMany({
           data: tasks.map((t: any, i: number) => ({
             weekReportId: report.id,
             projectLabel: t.projectLabel,
+            assignedBy: t.assignedBy,
             quantity: t.quantity,
-            note: t.note || null,
-            docType: t.docType || null,
+            quantityLabel: t.quantityLabel,
+            note: t.note,
+            docType: t.docType,
             status: t.status,
             sortOrder: i
           }))

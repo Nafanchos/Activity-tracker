@@ -23,11 +23,9 @@ export default function ImportPage() {
       const wsname = wb.SheetNames[0];
       const ws = wb.Sheets[wsname];
       
-      // Читаем как объекты, где ключи - это заголовки из первой строки
       const data = XLSX.utils.sheet_to_json(ws);
 
       const rows = data.map((row: any) => {
-        // Умная функция: ищет значение по частичному совпадению заголовка
         const getValue = (possibleNames: string[]) => {
           const keys = Object.keys(row);
           for (const name of possibleNames) {
@@ -41,15 +39,16 @@ export default function ImportPage() {
           week: getValue(["недел", "week"]),
           userName: getValue(["фио", "исполн", "name", "user", "сотрудник"]),
           project: getValue(["проект", "project", "шифр"]),
+          assignedBy: getValue(["поставил", "assigned"]), // НОВОЕ
           quantity: getValue(["кол-во", "колво", "количест", "quantity", "документ"]),
           docType: getValue(["вид", "тип", "doc", "type"]),
           note: getValue(["коммент", "примеч", "note", "comment"]),
           status: getValue(["статус", "status"]),
         };
-      }).filter((r: any) => r.week && r.userName); // Фильтруем пустые строки
+      }).filter((r: any) => r.week && r.userName); 
 
-      setPreview(rows.slice(0, 10)); // Показываем первые 10 строк
-      (window as any).allImportData = rows; // Сохраняем всё для импорта
+      setPreview(rows.slice(0, 10)); 
+      (window as any).allImportData = rows; 
     };
     reader.readAsBinaryString(f);
   }
@@ -84,7 +83,7 @@ export default function ImportPage() {
   return (
     <>
       <Header />
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="max-w-5xl mx-auto p-6">
         <h1 className="text-2xl font-bold mb-6">Импорт данных из Excel</h1>
 
         {success ? (
@@ -105,10 +104,6 @@ export default function ImportPage() {
                 <label className="block text-sm font-medium mb-1">Выберите Excel-файл (.xlsx)</label>
                 <input type="file" accept=".xlsx, .xls" onChange={handleFileChange} className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
               </div>
-              
-              <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded">
-                <strong>Важно:</strong> Первая строка в Excel должна содержать заголовки (Неделя, ФИО, Проект и т.д.). Программа сама найдет нужные колонки.
-              </div>
             </div>
 
             {preview.length > 0 && (
@@ -121,6 +116,7 @@ export default function ImportPage() {
                         <th className="border p-2">Нед.</th>
                         <th className="border p-2">ФИО</th>
                         <th className="border p-2">Проект</th>
+                        <th className="border p-2">Поставил</th>
                         <th className="border p-2">Кол-во</th>
                         <th className="border p-2">Тип</th>
                         <th className="border p-2">Коммент.</th>
@@ -133,6 +129,7 @@ export default function ImportPage() {
                           <td className="border p-2">{r.week}</td>
                           <td className="border p-2">{r.userName}</td>
                           <td className="border p-2">{r.project}</td>
+                          <td className="border p-2">{r.assignedBy}</td>
                           <td className="border p-2">{r.quantity}</td>
                           <td className="border p-2">{r.docType}</td>
                           <td className="border p-2">{r.note}</td>
