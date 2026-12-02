@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import { isAdminRole } from "@/lib/roles";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     }
 
     const isOwner = report.userId === session.user.id;
-    const isAdmin = session.user.role === "ADMIN";
+    const isAdmin = isAdminRole(session.user.role);;
     if (!isOwner && !isAdmin) {
       return NextResponse.json({ error: "Доступ запрещён" }, { status: 403 });
     }

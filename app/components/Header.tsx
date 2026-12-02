@@ -3,6 +3,7 @@
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { ReactNode } from "react";
+import { isAdminRole, ROLE_LABELS } from "@/lib/roles";
 
 interface HeaderProps {
   beforeBrand?: ReactNode;
@@ -14,9 +15,9 @@ export default function Header({ beforeBrand, beforeUser, transparent = false }:
   const { data: session } = useSession();
   if (!session?.user) return null;
 
-  const isAdmin = session.user.role === "ADMIN";
+  const isAdmin = isAdminRole(session.user.role);
   const displayName = session.user.name || session.user.email;
-  const roleLabel = isAdmin ? "Руководитель" : "Сотрудник";
+  const roleLabel = ROLE_LABELS[session.user.role] || "Сотрудник";
 
   const baseClasses = transparent
     ? "w-full px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 sm:gap-6 flex-wrap"

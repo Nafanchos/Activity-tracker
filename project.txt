@@ -214,6 +214,7 @@ eslint.config.mjs
 next.config.ts
 onreza.toml
 package.json
+postcss.config.mjs
 prisma.config.ts
 proxy.ts
 README.md
@@ -13199,111 +13200,6 @@ export default async function Home() {
 }
 
 ================
-File: prisma/schema.prisma
-================
-generator client {
-  provider = "prisma-client"
-  output   = "../app/generated/prisma"
-}
-
-datasource db {
-  provider = "postgresql"
-}
-
-enum UserRole {
-  ADMIN
-  USER
-}
-
-enum ReportStatus {
-  DRAFT      // Черновик (сотрудник заполняет)
-  SUBMITTED  // Отправлен руководителю
-  APPROVED   // Проверен руководителем
-}
-
-enum TaskStatus {
-  IN_PROGRESS // В работе
-  DONE        // Сделано
-  STOPPED     // Стоп
-}
-
-model Tenant {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique
-  createdAt DateTime @default(now())
-
-  users    User[]
-  reports  WeekReport[]
-  docTypes DocType[]
-}
-
-model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  passwordHash String
-  role         UserRole @default(USER)
-  tenantId     String
-  createdAt    DateTime @default(now())
-
-  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  reports  WeekReport[]
-
-  @@index([tenantId])
-}
-
-model DocType {
-  id        String @id @default(cuid())
-  tenantId  String
-  name      String // "ТЗ", "ПД", "РД", "ПНР", "Акт"
-  color     String? // Для UI (например, "blue", "green")
-  sortOrder Int    @default(0)
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@unique([tenantId, name])
-  @@index([tenantId])
-}
-
-model WeekReport {
-  id          String       @id @default(cuid())
-  tenantId    String
-  userId      String
-  year        Int          // 2026
-  weekNumber  Int          // 1-52
-  status      ReportStatus @default(DRAFT)
-  submittedAt DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tasks  TaskRow[]
-
-  @@unique([userId, year, weekNumber]) // Один отчёт на сотрудника в неделю
-  @@index([tenantId, year, weekNumber])
-}
-
-model TaskRow {
-  id            String      @id @default(cuid())
-  weekReportId  String
-  projectLabel  String      // "Проект1" или "внепроектная задача"
-  assignedBy    String?     // НОВОЕ: "Поставил работу"
-  docType       String?     // "РД", "Отпуск" и т.д.
-  quantity      Int         @default(1) // 1 для "комплект"
-  quantityLabel String?     // НОВОЕ: хранит "комплект", если было так
-  note          String?
-  status        TaskStatus? // ИЗМЕНЕНО: теперь может быть null (для Отпуска)
-  sortOrder     Int         @default(0)
-  createdAt     DateTime    @default(now())
-
-  weekReport WeekReport @relation(fields: [weekReportId], references: [id], onDelete: Cascade)
-
-  @@index([weekReportId])
-}
-
-================
 File: .gitignore
 ================
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
@@ -13349,27 +13245,6 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
-
-================
-File: next.config.ts
-================
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: false, // Отключаем для совместимости со сборкой ONREZA
-  partialPrefetching: false, // Отключаем экспериментальный префетчинг
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
-};
-
-export default nextConfig;
 
 ================
 File: prisma.config.ts
@@ -13916,6 +13791,135 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 }
 
 ================
+File: prisma/schema.prisma
+================
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+  compilerBuild = "small"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum ReportStatus {
+  DRAFT      // Черновик (сотрудник заполняет)
+  SUBMITTED  // Отправлен руководителю
+  APPROVED   // Проверен руководителем
+}
+
+enum TaskStatus {
+  IN_PROGRESS // В работе
+  DONE        // Сделано
+  STOPPED     // Стоп
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  users    User[]
+  reports  WeekReport[]
+  docTypes DocType[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         UserRole @default(USER)
+  tenantId     String
+  createdAt    DateTime @default(now())
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reports  WeekReport[]
+
+  @@index([tenantId])
+}
+
+model DocType {
+  id        String @id @default(cuid())
+  tenantId  String
+  name      String // "ТЗ", "ПД", "РД", "ПНР", "Акт"
+  color     String? // Для UI (например, "blue", "green")
+  sortOrder Int    @default(0)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model WeekReport {
+  id          String       @id @default(cuid())
+  tenantId    String
+  userId      String
+  year        Int          // 2026
+  weekNumber  Int          // 1-52
+  status      ReportStatus @default(DRAFT)
+  submittedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks  TaskRow[]
+
+  @@unique([userId, year, weekNumber]) // Один отчёт на сотрудника в неделю
+  @@index([tenantId, year, weekNumber])
+}
+
+model TaskRow {
+  id            String      @id @default(cuid())
+  weekReportId  String
+  projectLabel  String      // "Проект1" или "внепроектная задача"
+  assignedBy    String?     // НОВОЕ: "Поставил работу"
+  docType       String?     // "РД", "Отпуск" и т.д.
+  quantity      Int         @default(1) // 1 для "комплект"
+  quantityLabel String?     // НОВОЕ: хранит "комплект", если было так
+  note          String?
+  status        TaskStatus? // ИЗМЕНЕНО: теперь может быть null (для Отпуска)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+
+  weekReport WeekReport @relation(fields: [weekReportId], references: [id], onDelete: Cascade)
+
+  @@index([weekReportId])
+}
+
+================
+File: next.config.ts
+================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  cacheComponents: false, // Отключаем для совместимости со сборкой ONREZA
+  partialPrefetching: false, // Отключаем экспериментальный префетчинг
+};
+
+export default nextConfig;
+
+================
+File: postcss.config.mjs
+================
+const config = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+
+export default config;
+
+================
 File: package.json
 ================
 {
@@ -13924,7 +13928,7 @@ File: package.json
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma migrate deploy && next build",
+    "build": "prisma generate && prisma migrate deploy && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate"
@@ -13944,6 +13948,7 @@ File: package.json
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { isAdminRole } from "@/lib/roles";
 
 type ImportTask = {
   projectLabel: string;
@@ -21,7 +22,7 @@ type GroupedEntry = {
 
 export async function POST(req: Request) {
   const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") {
+  if (!session?.user || !isAdminRole(session.user.role)) {
     return NextResponse.json({ error: "Доступ запрещён" }, { status: 403 });
   }
 

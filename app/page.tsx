@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { isAdminRole } from "@/lib/roles";
 
 export default async function Home() {
   const session = await auth();
