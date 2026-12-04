@@ -133,182 +133,180 @@ export default function AdminPage() {
 
   if (!mounted || !year || !week) return null;
 
+  const yearsSelector = (
+    <div className="flex items-center gap-1 bg-[#1A1D2B] p-1 rounded-lg border border-[#2C3043] ml-1">
+      {[year - 1, year, year + 1].map((y) => (
+        <button
+          key={y}
+          onClick={() => setYear(y)}
+          className={`
+            px-3 py-1 rounded-md text-xs font-semibold transition-all whitespace-nowrap ${year === y
+              ? "bg-[#7700FF] text-white shadow-[0_2_12px_rgba(119,0,255,0.45)]"
+              : "text-[#9CA4BA] hover:text-white hover:bg-[#25283B]"
+            }`}
+        >
+          {y}
+        </button>
+      ))}
+    </div>
+  );
+
+  const dashboardLink = (
+    <Link
+      href="/admin/dashboard"
+      className="bg-gradient-to-r from-[#7700FF] to-[#9633FF] hover:from-[#841AFF] hover:to-[#A954FF] text-white px-3.5 py-1.5 rounded-lg text-sm font-medium shadow-[0_4px_16px_rgba(119,0,255,0.35)] transition-all flex items-center gap-1.5 whitespace-nowrap"
+    >
+      <span>📈</span> На дашборд
+    </Link>
+  );
+
   return (
-    <>
-      <Header />
-      <div className="flex flex-col h-[calc(100vh-64px)]">
-        <div className="border-b bg-white flex justify-between items-center px-4 py-2">
-          <div className="flex gap-2">
-            {[year - 1, year, year + 1].map((y) => (
-              <button
-                key={y}
-                onClick={() => setYear(y)}
-                className={`px-4 py-1.5 rounded text-sm font-medium ${
-                  year === y
-                    ? "bg-blue-100 text-blue-800"
-                    : "hover:bg-gray-100 text-gray-600"
-                }`}
-              >
-                {y}
-              </button>
-            ))}
-          </div>
-          <Link
-            href="/admin/dashboard"
-            className="bg-blue-600 text-white px-4 py-1.5 rounded hover:bg-blue-700 text-sm font-medium shadow-sm flex items-center gap-2"
-          >
-            📊 На дашборд
-          </Link>
-        </div>
-
-        <div className="flex flex-1 overflow-hidden">
-          <aside className="w-24 border-r bg-gray-50 overflow-y-auto shrink-0">
-            <div className="p-2 space-y-1">
-              {Array.from({ length: 52 }, (_, i) => i + 1).map((w) => {
-                const status = weeksStatus[w];
-                const isActive = week === w;
-                let btnClass = "hover:bg-gray-200 text-gray-700";
-                if (isActive) btnClass = "bg-blue-600 text-white font-medium shadow-sm";
-                else if (status === "full")
-                  btnClass =
-                    "bg-green-100 text-green-800 font-medium border border-green-200";
-                else if (status === "partial")
-                  btnClass =
-                    "bg-orange-100 text-orange-800 font-medium border border-orange-200";
-                return (
-                  <button
-                    key={w}
-                    onClick={() => setWeek(w)}
-                    className={`w-full text-center py-2 rounded text-sm transition-colors ${btnClass}`}
-                  >
-                    Нед. {w}
-                  </button>
-                );
-              })}
+    <div className="min-h-view bg-[#0D0E14] text-[#F2F4F8] selection:bg-[#7700FF]/selection:text-white">
+      <Header dark afterNav={yearsSelector} afterLogout={dashboardLink} />
+      <div className="flex h-[calc(100vh-61px)] overflow-hidden">
+        {/* Левая колонка недель */}
+        <aside className="w-28 border-r border-[#272B3B] bg-[#13151E] overflow-y-auto shrink-0">
+          <div className="p-2.5 space-y-1.5">
+            <div className="text-[10px] uppercase tracking-wider text-[#6F7891] font-semibold px-2 py-1">
+              Недели ${year}
             </div>
-          </aside>
-
-          <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
-            <div className="max-w-6xl mx-auto">
-              <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold">
-                  Свод по отделу: {week} неделя {year} года
-                </h1>
+            {Array.from({ length: 52 }, (_, i) => i + 1).map((w) => {
+              const status = weeksStatus[w];
+              const isActive = week === w;
+              let btnClass =
+                "text-[#9AA4BA] hover:bg-[#1F2333] hover:text-white border border-transparent";
+              if (isActive) {
+                btnClass =
+                  "bg-[#7700FF] text-white font-semibold shadow-[0_4px_14px_rgba(119,0,255,0.4)] border border-[#9A40FF]";
+              } else if (status === "full") {
+                btnClass =
+                  "bg-emerald-500/10 text-emerald-300 font-medium border border-emerald-500/25 hover:bg-emerald-500/20";
+              } else if (status === "partial") {
+                btnClass =
+                  "bg-amber-500/10 text-amber-300 font-medium border border-amber-500/25 hover:bg-amber-500/20";
+              }
+              return (
                 <button
-                  onClick={exportToExcel}
-                  disabled={reports.length === 0}
-                  className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50 flex items-center gap-2 shadow-sm"
+                  key={w}
+                  onClick={() => setWeek(w)}
+                  className={`w-full text-center py-2 rounded-lg text-xs transition-all ${btnClass}`}
                 >
-                  <span>📥</span> В Excel
+                  Нед. {w}
                 </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Основная область отчётов */}
+        <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0D0E15]">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex justify-between items-center mb-6 gap-4 flex-wrap">
+              <div>
+                <span className="text-xs uppercase tracking-wider text-[#9D89FF] font-semibold">
+                  Контроль деятельности
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-0.5">
+                  Свод по отделу - {week} неделя {year} года.
+                </h1>
               </div>
+              <button
+                onClick={exportToExcel}
+                disabled={reports.length === 0}
+                className="bg-[#1A1D2B] hover:bg-[#25283B] text-[#F2F4F8] border border-[#343A4E] hover:border-[#7700FF] px-4 py-2.5 rounded-xl disabled:opacity-40 flex items-center gap-2 text-sm font-medium shadow-[0_4px_16px_rgba(0,0,0,0.35)] transition-all"
+              >
+                <span className="text-emerald-400">📥</span> Выгрузить в Excel
+              </button>
+            </div>
 
-              {loading ? (
-                <p className="text-gray-500">Загрузка...</p>
-              ) : reports.length === 0 ? (
-                <div className="bg-white border rounded p-8 text-center text-gray-500 shadow-sm">
-                  На эту неделю пока никто не сдал отчёты.
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {reports.map((report) => {
-                    const userName = report.user.name || report.user.email;
-                    const validTasks = report.tasks.filter(
-                      (t) => !t.docType?.toLowerCase().includes("отпуск")
-                    );
-                    const userTotalDocs = validTasks.reduce(
-                      (sum, t) => sum + (t.quantity || 0),
-                      0
-                    );
+            {loading ? (
+              <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-12 text-center text-[#9CA4BA] shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+                Загрузка отчётов...
+              </div>
+            ) : reports.length === 0 ? (
+              <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-12 text-center text-[#9CA4BA] shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
+                На эту неделю пока никто не сдал отчёты.
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {reports.map((report) => {
+                  const userName = report.user.name || report.user.email;
+                  const validTasks = report.tasks.filter(
+                    (t) => !t.docType?.toLowerCase().includes("отпуск")
+                  );
+                  const userTotalDocs = validTasks.reduce(
+                    (sum, t) => sum + (t.quantity || 0),
+                    0
+                  );
 
-                    return (
-                      <div
-                        key={report.id}
-                        className="bg-white border rounded-lg overflow-hidden shadow-sm"
-                      >
-                        <div className="bg-blue-50 px-4 py-3 border-b flex justify-between items-center gap-2 flex-wrap">
-                          <h2 className="font-semibold text-blue-900">{userName}</h2>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-blue-700 bg-blue-100 px-3 py-1 rounded-full font-medium">
-                              Документов: {userTotalDocs}
-                            </span>
-                            <button
-                              onClick={() => handleWithdraw(report.id)}
-                              className="text-xs text-orange-700 border border-orange-300 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded"
-                              title="Вернуть сотруднику в редактирование"
-                            >
-                              Отозвать
-                            </button>
-                          </div>
+                  return (
+                    <div
+                      key={report.id}
+                      className="bg-[#161822] border border-[#272B3B] rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition-all hover:border-[#393F56]"
+                    >
+                      <div className="bg-[#1D202E] px-5 py-3.5 border-b border-[#272B3B] flex justify-between items-center gap-2 flex-wrap">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-8 h-8 rounded-full bg-[#7700FF]/20 border border-[#7700FF]/40 text-[#B9A8FF] flex items-center justify-center font-semibold text-xs">
+                            {userName.charAt(0).toUpperCase()}
+                          </span>
+                          <h2 className="font-semibold text-base text-[#F2F4F8]">
+                            {userName}
+                          </h2>
                         </div>
-                        {report.tasks.length === 0 ? (
-                          <div className="p-4 text-sm text-gray-500">Задач нет.</div>
-                        ) : (
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-xs text-[#C4B5FD] bg-[#7700FF]/15 border border-[#7700FF]/35 px-3 py-1 rounded-full font-medium">
+                            Документов: <strong className="text-white">{userTotalDocs}</strong>
+                          </span>
+                          <button
+                            onClick={() => handleWithdraw(report.id)}
+                            className="text-xs text-amber-300 border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1 rounded-lg transition-all"
+                            title="Вернуть сотруднику в редактирование">
+                            Отозвать
+                          </button>
+                        </div>
+                      </div>
+                      {report.tasks.length === 0 ? (
+                        <div className="p-5 text-sm text-[#9CA4BA]">Задач нет.</div>
+                      ) : (
+                        <div className="overflow-x-auto">
                           <table className="w-full text-sm text-left">
-                            <thead className="text-gray-500 border-b bg-gray-50">
+                            <thead className="text-xs uppercase tracking-wider text-[#8A93A8] border-b border-[#272B3B] bg-[#191C2B]">
                               <tr>
-                                <th className="px-4 py-2 font-medium">Проект</th>
-                                <th className="px-4 py-2 font-medium">Поставил</th>
-                                <th className="px-4 py-2 font-medium">Тип</th>
-                                <th className="px-4 py-2 font-medium">Кол-во</th>
-                                <th className="px-4 py-2 font-medium">Примечание</th>
-                                <th className="px-4 py-2 font-medium">Статус</th>
+                                <th className="px-5 py-3 font-medium">Проект</th>
+                                <th className="px-4 py-3 font-medium">Поставил</th>
+                                <th className="px-4 py-3 font-medium">Тип</th>
+                                <th className="px-4 py-3 font-medium">Кол-во</th>
+                                <th className="px-4 py-3 font-medium">Примечание</th>
+                                <th className="px-5 py-3 font-medium">Сватус</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y">
+                            <tbody className="divide-y divide-[#222635]">
                               {report.tasks.map((task) => (
-                                <tr
-                                  key={task.id}
-                                  className={
-                                    task.status === "STOPPED"
-                                      ? "opacity-60 bg-red-50"
-                                      : ""
-                                  }
-                                >
-                                  <td className="px-4 py-2 font-medium">
-                                    {task.projectLabel}
-                                  </td>
-                                  <td className="px-4 py-2 text-gray-500">
-                                    {task.assignedBy || "—"}
-                                  </td>
-                                  <td className="px-4 py-2">{task.docType || "—"}</td>
-                                  <td className="px-4 py-2">
-                                    {task.quantityLabel || task.quantity}
-                                  </td>
-                                  <td className="px-4 py-2 text-gray-500 max-w-xs truncate">
-                                    {task.note}
-                                  </td>
-                                  <td className="px-4 py-2">
+                                <tr key={task.id} className={task.status === "STOPPED" ? "opacity-60 bg-red-950/20" : "hover:bg-[#1C1929] transition-colors"}>
+                                  <td className="px-5 py-3 font-medium text-[#F2F4F8]">{task.projectLabel}</td>
+                                  <td className="px-4 py-3 text-[#9CA4BA]">{task.assignedBy || "—"}</td>
+                                  <td className="px-4 py-3 text-[#D5DEE3]">{task.docType || "—"}</td>
+                                  <td className="px-4 py-3 font-semibold text-[#F2F4F8]">{task.quantityLabel || task.quantity}</td>
+                                  <td className="px-4 py-3 text-[#9CA4BA] max-w-xs truncate">{task.note}</td>
+                                  <td className="px-5 py-3">
                                     {task.status ? (
-                                      <span
-                                        className={`px-2 py-1 rounded text-xs font-medium ${
-                                          task.status === "DONE"
-                                            ? "bg-green-100 text-green-800"
-                                            : task.status === "STOPPED"
-                                            ? "bg-red-100 text-red-800"
-                                            : "bg-yellow-100 text-yellow-800"
-                                        }`}
-                                      >
-                                        {STATUS_LABELS[task.status]}
-                                      </span>
-                                    ) : (
-                                      "—"
-                                    )}
+                                      <span className={"px-2.5 py-1 rounded-md text-xs font-medium border " + (task.status === "DONE" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : task.status === "STOPPED" ? "bg-red-500/15 text-red-300 border-red-500/30" : "bg-[#7700FF]/20 text-[#C4B5FD] border-[#7700FF]/40")}>{STATUS_LABELS[task.status] || task.status}</span>
+                                    ) : <span className="text-[#6F7891]">—</span>}
                                   </td>
                                 </tr>
                               ))}
                             </tbody>
                           </table>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </main>
-        </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </main>
       </div>
-    </>
+    </div>
   );
 }

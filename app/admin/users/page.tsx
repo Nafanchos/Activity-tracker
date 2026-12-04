@@ -244,7 +244,14 @@ export default function UsersPage() {
                 {users.map((u) => {
                   const isEditing = editingId === u.id;
                   const isSelf = session?.user?.id === u.id;
+                     
+   const currentRole = (session?.user as any)?.role;
+   const currentLogin = (session?.user?.email || "").toLowerCase();
+   const canSeeAdmin = currentRole === "ADMIN" || currentLogin === "vkgoryunov";
 
+   if (u.role === "ADMIN" && !canSeeAdmin) {
+     return null;
+   }
                   return (
                     <tr key={u.id} className={isEditing ? "bg-blue-50/40" : "hover:bg-gray-50"}>
                       <td className="px-4 py-3 align-top">{u.name || "—"}</td>
@@ -283,7 +290,7 @@ export default function UsersPage() {
                           >
                             <option value="USER">Сотрудник</option>
                             <option value="HEAD">Руководитель отдела</option>
-                            <option value="ADMIN">Администратор</option>
+                            {canSeeAdmin && <option value="ADMIN">Администратор</option>}
                           </select>
                         ) : (
                           <span className={"px-2 py-1 rounded text-xs font-medium " + getRoleBadgeClass(u.role)}>
