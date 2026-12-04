@@ -272,7 +272,7 @@ export default function AdminPage() {
                       ) : (
                         <div className="overflow-x-auto">
                           <table className="w-full table-fixed text-sm">
-                            <colgroup><col className="w-[190px]" /><col className="w-[160px]" /><col className="w-[150px]" /><col className="w-[95px]" /><col /><col className="w-[130px]" /></colgroup><thead className="text-xs uppercase tracking-wider text-[#8A93A8] border-b border-[#272B3B] bg-[#191C2B]">
+                            <colgroup><col className="w-[22%]" /><col className="w-[14%]" /><col className="w-[18%]" /><col className="w-[8%]" /><col className="w-[27%]" /><col className="w-[11%]" /></colgroup><thead className="text-xs uppercase tracking-wider text-[#8A93A8] border-b border-[#272B3B] bg-[#191C2B]">
                               <tr>
                                 <th className="px-5 py-3 font-medium text-center whitespace-nowrap">Проект</th>
                                 <th className="px-4 py-3 font-medium text-center whitespace-nowrap">Поставил</th>
@@ -285,11 +285,11 @@ export default function AdminPage() {
                             <tbody className="divide-y divide-[#222635]">
                               {[...report.tasks].sort((a, b) => ((a.status && STATUS_ORDER[a.status]) || 99) - ((b.status && STATUS_ORDER[b.status]) || 99)).map((task) => (
                                 <tr key={task.id} className={task.status === "STOPPED" ? "opacity-60 bg-red-950/20" : "hover:bg-[#1C1929] transition-colors"}>
-                                  <td className="px-5 py-3 font-medium text-[#F2F4F8] whitespace-nowrap truncate">{task.projectLabel}</td>
-                                  <td className="px-4 py-3 text-[#9CA4BA] whitespace-nowrap truncate">{task.assignedBy || "—"}</td>
+                                  <td className="px-5 py-3 font-medium text-[#F2F4F8] whitespace-nowrap">{task.projectLabel}</td>
+                                  <td className="px-4 py-3 text-[#9CA4BA] text-center whitespace-nowrap">{task.assignedBy || "—"}</td>
                                   <td className="px-4 py-3 text-[#D5DEE3]">{task.docType || "—"}</td>
                                   <td className="px-4 py-3 font-semibold text-[#F2F4F8] text-center whitespace-nowrap">{task.quantityLabel || task.quantity}</td>
-                                  <td className="px-4 py-3 text-[#9CA4BA] max-w-xs truncate">{task.note}</td>
+                                  <td className="px-4 py-3 text-[#9CA4BA] whitespace-normal break-words">{task.note}</td>
                                   <td className="px-4 py-3 text-center whitespace-nowrap">
                                     {task.status ? (
                                       <span className={"inline-block px-2.5 py-1 rounded-md text-xs font-medium border whitespace-nowrap " + (task.status === "DONE" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : task.status === "STOPPED" ? "bg-red-500/15 text-red-300 border-red-500/30" : "bg-[#7700FF]/20 text-[#C4B5FD] border-[#7700FF]/40")}>{STATUS_LABELS[task.status] || task.status}</span>
