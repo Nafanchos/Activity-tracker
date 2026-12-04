@@ -184,11 +184,11 @@ export default function UsersPage() {
               <div>
                 <label className="block text-sm font-medium mb-1">Email *</label>
                 <input
-                  type="email"
+                  type="text"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="user@ortd.ru"
+                  placeholder="ivanov"
                   className="w-full border rounded px-3 py-2"
                 />
               </div>
@@ -235,7 +235,7 @@ export default function UsersPage() {
               <thead className="bg-gray-50 border-b">
                 <tr>
                   <th className="px-4 py-3 font-medium">ФИО</th>
-                  <th className="px-4 py-3 font-medium">Email (Логин)</th>
+                  <th className="px-4 py-3 font-medium">Логин</th>
                   <th className="px-4 py-3 font-medium">Роль</th>
                   <th className="px-4 py-3 font-medium text-right">Действия</th>
                 </tr>
@@ -253,11 +253,11 @@ export default function UsersPage() {
                         {isEditing ? (
                           <div className="space-y-2">
                             <input
-                              type="email"
+                              type="text"
                               value={editEmail}
                               onChange={(e) => setEditEmail(e.target.value)}
                               className="w-full min-w-[200px] border rounded px-2.5 py-1.5 text-sm bg-white"
-                              placeholder="Email (логин)"
+                              placeholder="Логин"
                             />
                             {showPasswordInput && (
                               <input

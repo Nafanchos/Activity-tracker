@@ -17,7 +17,7 @@ export default function LoginPage() {
     setLoading(true);
 
     const res = await signIn("credentials", {
-      email,
+      email: email.trim(),
       password,
       redirect: false,
     });
@@ -25,7 +25,7 @@ export default function LoginPage() {
     setLoading(false);
 
     if (res?.error) {
-      setError("Неверный email или пароль");
+      setError("Неверный логин или пароль");
       return;
     }
 
@@ -42,14 +42,14 @@ export default function LoginPage() {
         <h1 className="text-xl font-bold text-center">Вход в систему</h1>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
+          <label className="block text-sm font-medium mb-1">Логин</label>
           <input
-            type="email"
+            type="text"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full border rounded px-3 py-2"
-            placeholder="you@example.com"
+            placeholder="Введите логин"
           />
         </div>
 

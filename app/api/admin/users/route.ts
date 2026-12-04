@@ -31,11 +31,25 @@ export async function GET() {
       },
       orderBy: { createdAt: "asc" },
     });
+
+    const rolePriority: Record<string, number> = {
+      ADMIN: 1,
+      HEAD: 2,
+      USER: 3,
+    };
+
+    users.sort((a, b) => {
+      const pA = rolePriority[a.role] ?? 99;
+      const pB = rolePriority[b.role] ?? 99;
+      return pA - pB;
+    });
+
     return NextResponse.json(users);
   } catch (error) {
     return NextResponse.json({ error: "Ошибка сервера" }, { status: 500 });
   }
 }
+
 
 // Создать нового сотрудника
 export async function POST(req: Request) {
@@ -49,7 +63,7 @@ export async function POST(req: Request) {
     const { email, name, password, role } = body;
 
     if (!email || !password) {
-      return NextResponse.json({ error: "Email и пароль обязательны" }, { status: 400 });
+      return NextResponse.json({ error: "Логин и пароль обязательны" }, { status: 400 });
     }
 
     if (password.length < 6) {
@@ -58,7 +72,7 @@ export async function POST(req: Request) {
 
     const existingUser = await prisma.user.findUnique({ where: { email: email.trim() } });
     if (existingUser) {
-      return NextResponse.json({ error: "Пользователь с таким email уже существует" }, { status: 400 });
+      return NextResponse.json({ error: "Пользователь с таким логином уже существует" }, { status: 400 });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -82,7 +96,7 @@ export async function POST(req: Request) {
   }
 }
 
-// Редактировать сотрудника (Email, Роль, Пароль)
+// Редактировать сотрудника (Логин, Роль, Пароль)
 export async function PATCH(req: Request) {
   const session = await auth();
   if (!session?.user || !isAdminRole(session.user.role)) {
@@ -110,12 +124,12 @@ export async function PATCH(req: Request) {
     if (email !== undefined) {
       const trimmedEmail = String(email).trim();
       if (!trimmedEmail) {
-        return NextResponse.json({ error: "Email не может быть пустым" }, { status: 400 });
+        return NextResponse.json({ error: "Логин не может быть пустым" }, { status: 400 });
       }
       if (trimmedEmail !== targetUser.email) {
         const duplicate = await prisma.user.findUnique({ where: { email: trimmedEmail } });
         if (duplicate) {
-          return NextResponse.json({ error: "Этот Email уже занят другим пользователем" }, { status: 400 });
+          return NextResponse.json({ error: "Этот Логин уже занят другим пользователем" }, { status: 400 });
         }
         updateData.email = trimmedEmail;
       }
