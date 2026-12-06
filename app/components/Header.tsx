@@ -102,7 +102,7 @@ export default function Header({
             <div className={roleClass}>{roleLabel}</div>
           </div>
           <button
-            onClick={() => signOut({ callbackUrl: "/login" })}
+            onClick={async () => { await signOut({ redirect: false }); window.location.href = "/login"; }}
             className={logoutClass}
           >
             Выйти
