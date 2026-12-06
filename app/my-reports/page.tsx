@@ -249,8 +249,8 @@ export default function MyReportsPage() {
   if (!mounted || !year || !week)
     return (
       <>
-        <Header />
-        <div className="p-8 text-center text-gray-500">Загрузка...</div>
+        <Header dark />
+        <div className="p-8 text-center text-[#6F7891]">Загрузка...</div>
       </>
     );
 
@@ -269,7 +269,7 @@ export default function MyReportsPage() {
               className={`px-4 py-1.5 rounded text-sm font-medium ${
                 year === y
                   ? "bg-blue-100 text-blue-800"
-                  : "hover:bg-gray-100 text-gray-600"
+                  : "hover:bg-gray-100 text-[#9CA4BA]"
               }`}
             >
               {y}
@@ -284,8 +284,8 @@ export default function MyReportsPage() {
                 const isSubmitted =
                   weekStatuses[w] === "SUBMITTED" || weekStatuses[w] === "APPROVED";
                 const isActive = week === w;
-                let btnClass = "hover:bg-gray-200 text-gray-700";
-                if (isActive) btnClass = "bg-blue-600 text-white font-medium shadow-sm";
+                let btnClass = "hover:bg-gray-200 text-[#CBD5E1]";
+                if (isActive) btnClass = "bg-[#7700FF] text-white shadow-[0_2px_10px_rgba(119,0,255,0.35)] font-medium shadow-sm";
                 else if (isSubmitted)
                   btnClass =
                     "bg-green-100 text-green-800 font-medium border border-green-200";
@@ -309,7 +309,7 @@ export default function MyReportsPage() {
                   <h1 className="text-2xl font-bold">
                     Отчёт за {week} неделю {year} года
                   </h1>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-[#6F7891] mt-1">
                     Статус:{" "}
                     {report?.status === "DRAFT"
                       ? "Черновик"
@@ -351,7 +351,7 @@ export default function MyReportsPage() {
                   <button
                     onClick={handleSave}
                     disabled={saving || loading || !isEditable}
-                    className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                    className="bg-[#7700FF] text-white shadow-[0_2px_10px_rgba(119,0,255,0.35)] px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
                   >
                     {saving ? "Сохранение..." : "Сохранить"}
                   </button>
@@ -377,10 +377,10 @@ export default function MyReportsPage() {
               </div>
 
               {loading ? (
-                <p className="text-gray-500">Загрузка...</p>
+                <p className="text-[#6F7891]">Загрузка...</p>
               ) : tasks.length === 0 ? (
                 <div className="text-center py-20 border-2 border-dashed rounded-lg">
-                  <p className="text-gray-500 mb-4">На эту неделю пока нет задач.</p>
+                  <p className="text-[#6F7891] mb-4">На эту неделю пока нет задач.</p>
                   {isEditable && (
                     <button
                       onClick={addRow}
@@ -424,7 +424,7 @@ export default function MyReportsPage() {
                                 updateTask(idx, "projectLabel", e.target.value)
                               }
                               placeholder="Например: ЦОД-001"
-                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-gray-600"
+                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
                             />
                           </td>
                           <td className="p-2">
@@ -436,7 +436,7 @@ export default function MyReportsPage() {
                                 updateTask(idx, "docType", e.target.value)
                               }
                               placeholder="Например: РД"
-                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-gray-600"
+                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
                             />
                           </td>
                           <td className="p-2">
@@ -453,10 +453,10 @@ export default function MyReportsPage() {
                                     parseInt(e.target.value) || 0
                                   )
                                 }
-                                className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-gray-600"
+                                className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
                               />
                               {task.quantityLabel && (
-                                <span className="text-xs text-gray-500 whitespace-nowrap">
+                                <span className="text-xs text-[#6F7891] whitespace-nowrap">
                                   {task.quantityLabel}
                                 </span>
                               )}
@@ -471,7 +471,7 @@ export default function MyReportsPage() {
                                 updateTask(idx, "note", e.target.value)
                               }
                               placeholder="..."
-                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-gray-600"
+                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
                             />
                           </td>
                           <td className="p-2">
@@ -490,7 +490,7 @@ export default function MyReportsPage() {
                                   ? STATUS_OPTIONS.find(
                                       (s) => s.value === task.status
                                     )?.color || ""
-                                  : "bg-gray-100 text-gray-600"
+                                  : "bg-gray-100 text-[#9CA4BA]"
                               } disabled:opacity-80`}
                             >
                               <option value="">—</option>

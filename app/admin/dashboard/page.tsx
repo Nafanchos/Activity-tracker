@@ -77,9 +77,9 @@ function ExpandableSection({
         {title} {count > 0 && <span className="text-blue-400 font-normal">({count})</span>}
       </h3>
       {items.length === 0 ? (
-        <p className="text-xs text-gray-500">Нет</p>
+        <p className="text-xs text-[#6F7891]">Нет</p>
       ) : (
-        <ul className="space-y-1 text-xs text-gray-700">
+        <ul className="space-y-1 text-xs text-[#CBD5E1]">
           {visible.map((item, i) => (
             <li key={i} className="break-words">{renderItem(item, i)}</li>
           ))}
@@ -166,8 +166,8 @@ export default function DashboardPage() {
         onChange={(e) => handleYearChange(e.target.value)}
         className="border border-white/40 rounded px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300 backdrop-blur-sm"
       >
-        <option value="all" className="text-gray-800">За всё время</option>
-        {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y} className="text-gray-800">{y} год</option>)}
+        <option value="all" className="text-[#E2E8F0]">За всё время</option>
+        {[2024, 2025, 2026, 2027].map(y => <option key={y} value={y} className="text-[#E2E8F0]">{y} год</option>)}
       </select>
       {year !== "all" && (
         <select
@@ -175,8 +175,8 @@ export default function DashboardPage() {
           onChange={(e) => setWeek(e.target.value)}
           className="border border-white/40 rounded px-2 sm:px-3 py-1.5 text-xs sm:text-sm bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300 backdrop-blur-sm"
         >
-          <option value="all" className="text-gray-800">Все недели</option>
-          {Array.from({ length: 52 }, (_, i) => i + 1).map(w => <option key={w} value={w} className="text-gray-800">Неделя {w}</option>)}
+          <option value="all" className="text-[#E2E8F0]">Все недели</option>
+          {Array.from({ length: 52 }, (_, i) => i + 1).map(w => <option key={w} value={w} className="text-[#E2E8F0]">Неделя {w}</option>)}
         </select>
       )}
     </div>
@@ -304,12 +304,12 @@ export default function DashboardPage() {
                     className="w-full h-full text-left relative bg-gradient-to-br from-white via-blue-50/90 to-blue-100/80 border-2 border-blue-300/80 rounded-lg shadow-lg shadow-blue-900/40 hover:shadow-[0_0_35px_rgba(34,211,238,0.85)] hover:border-cyan-300 hover:scale-[1.02] hover:z-10 transition-all duration-300 p-3 flex flex-col"
                   >
                     <h3
-                      className="font-bold text-gray-800 text-sm mb-2 border-b border-blue-200 pb-1.5 break-words leading-snug"
+                      className="font-bold text-[#E2E8F0] text-sm mb-2 border-b border-blue-200 pb-1.5 break-words leading-snug"
                       title={emp.name}
                     >
                       {emp.name}
                     </h3>
-                    <div className="space-y-2 text-[11px] text-gray-600 flex-1">
+                    <div className="space-y-2 text-[11px] text-[#9CA4BA] flex-1">
                       <div>
                         <div className="font-semibold text-blue-900 mb-1">Топ-3 задач:</div>
                         <ul className="space-y-0.5">
@@ -397,7 +397,7 @@ export default function DashboardPage() {
                     <div className="text-xl sm:text-2xl font-bold text-blue-700 leading-none">
                       {selectedEmployee.allProjects.length}
                     </div>
-                    <div className="text-[10px] text-gray-600 uppercase tracking-wide mt-1">
+                    <div className="text-[10px] text-[#9CA4BA] uppercase tracking-wide mt-1">
                       проектов
                     </div>
                   </div>
@@ -405,7 +405,7 @@ export default function DashboardPage() {
                     <div className="text-xl sm:text-2xl font-bold text-blue-700 leading-none">
                       {empProjectTasksCount}
                     </div>
-                    <div className="text-[10px] text-gray-600 uppercase tracking-wide mt-1">
+                    <div className="text-[10px] text-[#9CA4BA] uppercase tracking-wide mt-1">
                       задач
                     </div>
                   </div>
@@ -413,7 +413,7 @@ export default function DashboardPage() {
                     <div className="text-xl sm:text-2xl font-bold text-blue-700 leading-none">
                       {selectedEmployee.totalDocs}
                     </div>
-                    <div className="text-[10px] text-gray-600 uppercase tracking-wide mt-1">
+                    <div className="text-[10px] text-[#9CA4BA] uppercase tracking-wide mt-1">
                       документов
                       {selectedEmployee.totalSets > 0 && (
                         <div className="text-[9px] text-blue-500 normal-case tracking-normal mt-0.5">
@@ -444,7 +444,7 @@ export default function DashboardPage() {
                     <>
                       <div>• {t.name}</div>
                       {t.note && (
-                        <div className="text-gray-500 italic ml-3 mt-0.5">
+                        <div className="text-[#6F7891] italic ml-3 mt-0.5">
                           {t.note}
                         </div>
                       )}
@@ -499,14 +499,14 @@ export default function DashboardPage() {
                     Проекты {data.departmentProjects.length > 0 && <span className="text-blue-400 font-normal">({data.departmentProjects.length})</span>}
                   </h3>
                   <div className="space-y-2">
-                    {data.departmentProjects.length === 0 && <p className="text-sm text-gray-500">Нет проектов</p>}
+                    {data.departmentProjects.length === 0 && <p className="text-sm text-[#6F7891]">Нет проектов</p>}
                     {data.departmentProjects.map((p, i) => (
                       <div key={i}>
                         <button
                           onClick={() => setExpandedProject(expandedProject === p.name ? null : p.name)}
                           className={`w-full text-left bg-white/90 px-3 py-2 rounded border transition flex justify-between items-center gap-2 ${expandedProject === p.name ? "border-cyan-400 bg-cyan-50" : "border-blue-200 hover:border-cyan-300 hover:bg-cyan-50/40"}`}
                         >
-                          <span className="text-sm text-gray-800 truncate min-w-0" title={p.name}>{p.name}</span>
+                          <span className="text-sm text-[#E2E8F0] truncate min-w-0" title={p.name}>{p.name}</span>
                           <span className="text-blue-400 text-xs shrink-0">{expandedProject === p.name ? "▲" : "▼"}</span>
                         </button>
                         {expandedProject === p.name && (
@@ -516,13 +516,13 @@ export default function DashboardPage() {
                               <ul className="space-y-1">
                                 {p.tasks.map((t, j) => (
                                   <li key={j} className="flex justify-between items-start gap-2">
-                                    <span className="text-gray-700 break-words min-w-0">• {t.name}</span>
+                                    <span className="text-[#CBD5E1] break-words min-w-0">• {t.name}</span>
                                     <span className="text-cyan-700 font-medium shrink-0">{t.count}</span>
                                   </li>
                                 ))}
                               </ul>
                             ) : (
-                              <p className="text-gray-500 italic">Только стоп-задачи</p>
+                              <p className="text-[#6F7891] italic">Только стоп-задачи</p>
                             )}
                           </div>
                         )}
@@ -536,14 +536,14 @@ export default function DashboardPage() {
                     Задачи {data.departmentTasks.length > 0 && <span className="text-blue-400 font-normal">({data.departmentTasks.length})</span>}
                   </h3>
                   <div className="space-y-2">
-                    {data.departmentTasks.length === 0 && <p className="text-sm text-gray-500">Нет задач</p>}
+                    {data.departmentTasks.length === 0 && <p className="text-sm text-[#6F7891]">Нет задач</p>}
                     {data.departmentTasks.map((t, i) => (
                       <div key={i}>
                         <button
                           onClick={() => setExpandedTask(expandedTask === t.name ? null : t.name)}
                           className={`w-full text-left bg-white/90 px-3 py-2 rounded border transition flex justify-between items-center gap-2 ${expandedTask === t.name ? "border-cyan-400 bg-cyan-50" : "border-blue-200 hover:border-cyan-300 hover:bg-cyan-50/40"}`}
                         >
-                          <span className="text-sm text-gray-800 truncate min-w-0" title={t.name}>{t.name}</span>
+                          <span className="text-sm text-[#E2E8F0] truncate min-w-0" title={t.name}>{t.name}</span>
                           <span className="text-blue-400 text-xs shrink-0">{expandedTask === t.name ? "▲" : "▼"}</span>
                         </button>
                         {expandedTask === t.name && (
@@ -553,13 +553,13 @@ export default function DashboardPage() {
                               <ul className="space-y-1">
                                 {t.projects.map((p, j) => (
                                   <li key={j} className="flex justify-between items-start gap-2">
-                                    <span className="text-gray-700 break-words min-w-0">• {p.name}</span>
+                                    <span className="text-[#CBD5E1] break-words min-w-0">• {p.name}</span>
                                     {p.count > 1 && <span className="text-cyan-700 font-medium shrink-0">×{p.count}</span>}
                                   </li>
                                 ))}
                               </ul>
                             ) : (
-                              <p className="text-gray-500 italic">Только внепроектная</p>
+                              <p className="text-[#6F7891] italic">Только внепроектная</p>
                             )}
                           </div>
                         )}
@@ -575,15 +575,15 @@ export default function DashboardPage() {
                     )}
                   </h3>
                   {data.departmentNonProjectTasks.length === 0 ? (
-                    <p className="text-sm text-gray-500">Нет внепроектных задач</p>
+                    <p className="text-sm text-[#6F7891]">Нет внепроектных задач</p>
                   ) : (
                     <ul className="space-y-2">
                       {data.departmentNonProjectTasks.map((t, i) => (
                         <li key={i} className="bg-white/90 p-2.5 rounded border border-blue-200 text-xs">
                           <div className="flex justify-between items-start gap-2">
                             <div className="flex-1 min-w-0">
-                              <div className="text-sm text-gray-800 break-words">{t.name}</div>
-                              {t.note && <div className="text-xs text-gray-500 mt-1 italic break-words">{t.note}</div>}
+                              <div className="text-sm text-[#E2E8F0] break-words">{t.name}</div>
+                              {t.note && <div className="text-xs text-[#6F7891] mt-1 italic break-words">{t.note}</div>}
                             </div>
                             {t.count > 1 && (
                               <span className="font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded text-xs shrink-0">×{t.count}</span>

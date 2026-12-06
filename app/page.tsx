@@ -9,7 +9,7 @@ export default async function Home() {
     redirect("/login");
   }
 
-  if (session.user.role === "ADMIN") {
+  if (isAdminRole(session.user.role)) {
     redirect("/admin");
   }
 

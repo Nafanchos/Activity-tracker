@@ -82,7 +82,7 @@ export default function ImportPage() {
 
   return (
     <>
-      <Header />
+      <div className="min-h-screen bg-[#0D0E14] text-[#F2F4F8]"><Header dark />
       <div className="max-w-5xl mx-auto p-6">
         <h1 className="text-2xl font-bold mb-6">Импорт данных из Excel</h1>
 
@@ -146,6 +146,7 @@ export default function ImportPage() {
             )}
           </div>
         )}
+      </div>
       </div>
     </>
   );

@@ -14,15 +14,18 @@ export async function GET(req: Request) {
 
   try {
     const totalUsers = await prisma.user.count({
-      where: { tenantId: session.user.tenantId }
+      where: {
+        tenantId: session.user.tenantId,
+        role: { in: ["USER", "HEAD"] },
+      },
     });
 
-    // Ищем отчеты, в которых ЕСТЬ задачи (tasks: { some: {} })
     const reports = await prisma.weekReport.findMany({
       where: {
         tenantId: session.user.tenantId,
         year,
-        tasks: { some: {} } // <--- Вот эта магия отсекает пустые отчеты
+        status: { not: "DRAFT" },
+        tasks: { some: {} },
       },
       select: { weekNumber: true, userId: true },
     });
@@ -37,11 +40,8 @@ export async function GET(req: Request) {
     Object.entries(weekData).forEach(([weekStr, users]) => {
       const week = parseInt(weekStr);
       const count = users.size;
-      
-      if (count >= totalUsers && totalUsers > 0) {
-        weeksStatus[week] = "full";
-      } else {
-        weeksStatus[week] = "partial";
+      if (count > 0) {
+        weeksStatus[week] = totalUsers > 0 && count >= totalUsers ? "full" : "partial";
       }
     });
 

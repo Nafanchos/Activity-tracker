@@ -152,7 +152,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <Header />
+      <div className="min-h-screen bg-[#0D0E14] text-[#F2F4F8]"><Header dark />
       <div className="max-w-5xl mx-auto p-6">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Сотрудники отдела</h1>
@@ -161,14 +161,14 @@ export default function UsersPage() {
               setShowForm(!showForm);
               setError(null);
             }}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            className="bg-[#7700FF] hover:bg-[#8B1FFF] text-white px-4 py-2 rounded-xl font-medium shadow-[0_4px_16px_rgba(119,0,255,0.35)] transition-all"
           >
             {showForm ? "Отмена" : "+ Добавить сотрудника"}
           </button>
         </div>
 
         {showForm && (
-          <form onSubmit={handleSubmit} className="bg-white border p-4 rounded-lg shadow-sm mb-6 space-y-4">
+          <form onSubmit={handleSubmit} className="bg-[#161822] border border-[#272B3B] p-5 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.45)] mb-6 space-y-4">
             <h2 className="font-semibold text-lg">Новый сотрудник</h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
@@ -178,7 +178,7 @@ export default function UsersPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Иванов Иван"
-                  className="w-full border rounded px-3 py-2"
+                  className="w-full bg-[#10121B] border border-[#2E3446] focus:border-[#7700FF] rounded-lg px-3 py-2 text-white outline-none"
                 />
               </div>
               <div>
@@ -189,7 +189,7 @@ export default function UsersPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ivanov"
-                  className="w-full border rounded px-3 py-2"
+                  className="w-full bg-[#10121B] border border-[#2E3446] focus:border-[#7700FF] rounded-lg px-3 py-2 text-white outline-none"
                 />
               </div>
               <div>
@@ -197,7 +197,7 @@ export default function UsersPage() {
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full border rounded px-3 py-2 bg-white"
+                  className="w-full bg-[#10121B] border border-[#2E3446] focus:border-[#7700FF] rounded-lg px-3 py-2 text-white outline-none"
                 >
                   <option value="USER">Сотрудник</option>
                   <option value="HEAD">Руководитель отдела</option>
@@ -212,7 +212,7 @@ export default function UsersPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Минимум 6 символов"
-                  className="w-full border rounded px-3 py-2"
+                  className="w-full bg-[#10121B] border border-[#2E3446] focus:border-[#7700FF] rounded-lg px-3 py-2 text-white outline-none"
                 />
               </div>
             </div>
@@ -230,9 +230,9 @@ export default function UsersPage() {
         {loading ? (
           <p className="text-gray-500">Загрузка...</p>
         ) : (
-          <div className="bg-white border rounded-lg overflow-x-auto shadow-sm">
+          <div className="bg-[#161822] border border-[#272B3B] rounded-2xl overflow-x-auto shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
             <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 border-b">
+              <thead className="bg-[#191C2B] border-b border-[#272B3B] text-xs uppercase tracking-wider text-[#8A93A8]">
                 <tr>
                   <th className="px-4 py-3 font-medium">ФИО</th>
                   <th className="px-4 py-3 font-medium">Логин</th>
@@ -240,7 +240,7 @@ export default function UsersPage() {
                   <th className="px-4 py-3 font-medium text-right">Действия</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-[#222635]">
                 {users.map((u) => {
                   const isEditing = editingId === u.id;
                   const isSelf = session?.user?.id === u.id;
@@ -253,7 +253,7 @@ export default function UsersPage() {
      return null;
    }
                   return (
-                    <tr key={u.id} className={isEditing ? "bg-blue-50/40" : "hover:bg-gray-50"}>
+                    <tr key={u.id} className={isEditing ? "bg-[#7700FF]/10" : "hover:bg-[#1C1F29]"}>
                       <td className="px-4 py-3 align-top">{u.name || "—"}</td>
 
                       <td className="px-4 py-3 font-medium align-top">
@@ -263,7 +263,7 @@ export default function UsersPage() {
                               type="text"
                               value={editEmail}
                               onChange={(e) => setEditEmail(e.target.value)}
-                              className="w-full min-w-[200px] border rounded px-2.5 py-1.5 text-sm bg-white"
+                              className="w-full min-w-[200px] border rounded px-2.5 py-1.5 text-sm bg-[#10121B] text-white border-[#2E3446]"
                               placeholder="Логин"
                             />
                             {showPasswordInput && (
@@ -271,7 +271,7 @@ export default function UsersPage() {
                                 type="text"
                                 value={editPassword}
                                 onChange={(e) => setEditPassword(e.target.value)}
-                                className="w-full min-w-[200px] border border-amber-300 rounded px-2.5 py-1.5 text-sm bg-white"
+                                className="w-full min-w-[200px] border border-amber-300 rounded px-2.5 py-1.5 text-sm bg-[#10121B] text-white border-[#2E3446]"
                                 placeholder="Новый пароль (мин. 6 симв.)"
                               />
                             )}
@@ -286,7 +286,7 @@ export default function UsersPage() {
                           <select
                             value={editRole}
                             onChange={(e) => setEditRole(e.target.value)}
-                            className="border rounded px-2.5 py-1.5 text-sm bg-white"
+                            className="border rounded px-2.5 py-1.5 text-sm bg-[#10121B] text-white border-[#2E3446]"
                           >
                             <option value="USER">Сотрудник</option>
                             <option value="HEAD">Руководитель отдела</option>
@@ -312,7 +312,7 @@ export default function UsersPage() {
                                 "px-2.5 py-1 rounded text-xs font-medium border " +
                                 (showPasswordInput
                                   ? "bg-amber-100 text-amber-800 border-amber-300"
-                                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50")
+                                  : "bg-[#10121B] text-white border-[#2E3446] text-gray-700 border-gray-300 hover:bg-[#1C1F29]")
                               }
                             >
                               {showPasswordInput ? "Скрыть пароль" : "Пароль"}
@@ -329,7 +329,7 @@ export default function UsersPage() {
                               type="button"
                               disabled={updating}
                               onClick={cancelEdit}
-                              className="border border-gray-300 bg-white text-gray-700 px-2.5 py-1 rounded text-xs hover:bg-gray-50"
+                              className="border border-gray-300 bg-[#10121B] text-white border-[#2E3446] text-gray-700 px-2.5 py-1 rounded text-xs hover:bg-[#1C1F29]"
                             >
                               Отмена
                             </button>
@@ -362,6 +362,7 @@ export default function UsersPage() {
             </table>
           </div>
         )}
+      </div>
       </div>
     </>
   );

@@ -156,9 +156,9 @@ export default function AdminPage() {
   const dashboardLink = (
     <Link
       href="/admin/dashboard"
-      className="bg-gradient-to-r from-[#7700FF] to-[#9633FF] hover:from-[#841AFF] hover:to-[#A954FF] text-white px-3.5 py-1.5 rounded-lg text-sm font-medium shadow-[0_4px_16px_rgba(119,0,255,0.35)] transition-all flex items-center gap-1.5 whitespace-nowrap"
+      className="border border-[#7700FF]/60 bg-[#7700FF]/15 hover:bg-[#7700FF] text-[#E9D8FD] hover:text-white px-4 py-1.5 rounded-lg text-sm font-medium shadow-[0_0_16px_rgba(119,0,255,0.25)] hover:shadow-[0_0_20px_rgba(119,0,255,0.5)] transition-all whitespace-nowrap"
     >
-      <span>📈</span> На дашборд
+      Дашборд
     </Link>
   );
 
@@ -170,7 +170,7 @@ export default function AdminPage() {
         <aside className="w-36 border-r border-[#272B3B] bg-[#13151E] overflow-y-auto shrink-0">
           <div className="p-2.5 space-y-1.5">
             <div className="text-[10px] uppercase tracking-wider text-[#6F7891] font-semibold px-2 py-1">
-              Недели ${year}
+              Недели {year}
             </div>
             {Array.from({ length: 52 }, (_, i) => i + 1).map((w) => {
               const status = weeksStatus[w];
@@ -201,8 +201,8 @@ export default function AdminPage() {
         </aside>
 
         {/* Основная область отчётов */}
-        <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0D0E15]">
-          <div className="w-full">
+        <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0D0E14]">
+          <div className="max-w-5xl mx-auto w-full">
             <div className="flex justify-between items-center mb-6 gap-4 flex-wrap">
               <div>
                 <span className="text-xs uppercase tracking-wider text-[#9D89FF] font-semibold">
@@ -233,13 +233,10 @@ export default function AdminPage() {
               <div className="space-y-5 w-full">
                 {reports.map((report) => {
                   const userName = report.user.name || report.user.email;
-                  const validTasks = report.tasks.filter(
-                    (t) => !t.docType?.toLowerCase().includes("отпуск")
-                  );
-                  const userTotalDocs = validTasks.reduce(
-                    (sum, t) => sum + (t.quantity || 0),
-                    0
-                  );
+                  const activeTasks = report.tasks.filter((t) => !t.docType?.toLowerCase().includes("отпуск") && t.status !== "STOPPED");
+                  const userTotalTasks = activeTasks.length;
+                  const userTotalDocs = activeTasks.reduce((sum, t) => sum + (t.quantity || 0), 0);
+                  const userTotalSets = activeTasks.filter((t) => t.quantityLabel === "комплект").reduce((sum, t) => sum + (t.quantity || 1), 0);
 
                   return (
                     <div
@@ -257,7 +254,7 @@ export default function AdminPage() {
                         </div>
                         <div className="flex items-center gap-2.5">
                           <span className="text-xs text-[#C4B5FD] bg-[#7700FF]/15 border border-[#7700FF]/35 px-3 py-1 rounded-full font-medium">
-                            Документов: <strong className="text-white">{userTotalDocs}</strong>
+                            Задач: <strong className="text-white">{userTotalTasks}</strong> &nbsp;•&nbsp; Документов: <strong className="text-white">{userTotalDocs}</strong>{userTotalSets > 0 && <span className="text-[#A78BFA] ml-1">(в т.ч. компл.: {userTotalSets})</span>}
                           </span>
                           <button
                             onClick={() => handleWithdraw(report.id)}
@@ -272,7 +269,7 @@ export default function AdminPage() {
                       ) : (
                         <div className="overflow-x-auto">
                           <table className="w-full table-fixed text-sm">
-                            <colgroup><col className="w-[22%]" /><col className="w-[14%]" /><col className="w-[18%]" /><col className="w-[8%]" /><col className="w-[27%]" /><col className="w-[11%]" /></colgroup><thead className="text-xs uppercase tracking-wider text-[#8A93A8] border-b border-[#272B3B] bg-[#191C2B]">
+                            <colgroup><col className="w-[21%]" /><col className="w-[15%]" /><col className="w-[17%]" /><col className="w-[9%]" /><col className="w-[25%]" /><col className="w-[13%]" /></colgroup><thead className="text-xs uppercase tracking-wider text-[#8A93A8] border-b border-[#272B3B] bg-[#191C2B]">
                               <tr>
                                 <th className="px-5 py-3 font-medium text-center whitespace-nowrap">Проект</th>
                                 <th className="px-4 py-3 font-medium text-center whitespace-nowrap">Поставил</th>
@@ -285,9 +282,9 @@ export default function AdminPage() {
                             <tbody className="divide-y divide-[#222635]">
                               {[...report.tasks].sort((a, b) => ((a.status && STATUS_ORDER[a.status]) || 99) - ((b.status && STATUS_ORDER[b.status]) || 99)).map((task) => (
                                 <tr key={task.id} className={task.status === "STOPPED" ? "opacity-60 bg-red-950/20" : "hover:bg-[#1C1929] transition-colors"}>
-                                  <td className="px-5 py-3 font-medium text-[#F2F4F8] whitespace-nowrap">{task.projectLabel}</td>
-                                  <td className="px-4 py-3 text-[#9CA4BA] text-center whitespace-nowrap">{task.assignedBy || "—"}</td>
-                                  <td className="px-4 py-3 text-[#D5DEE3]">{task.docType || "—"}</td>
+                                  <td className="px-5 py-3 font-medium text-[#F2F4F8] whitespace-normal break-words">{task.projectLabel}</td>
+                                  <td className="px-4 py-3 text-[#9CA4BA] text-center whitespace-normal break-words">{task.assignedBy || "—"}</td>
+                                  <td className="px-4 py-3 text-[#D5DEE3] whitespace-normal break-words">{task.docType || "—"}</td>
                                   <td className="px-4 py-3 font-semibold text-[#F2F4F8] text-center whitespace-nowrap">{task.quantityLabel || task.quantity}</td>
                                   <td className="px-4 py-3 text-[#9CA4BA] whitespace-normal break-words">{task.note}</td>
                                   <td className="px-4 py-3 text-center whitespace-nowrap">
