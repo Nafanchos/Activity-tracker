@@ -20,9 +20,9 @@ type Report = {
 };
 
 const STATUS_OPTIONS = [
-  { value: "IN_PROGRESS", label: "В работе", color: "bg-yellow-100 text-yellow-800" },
-  { value: "DONE", label: "Сделано", color: "bg-green-100 text-green-800" },
-  { value: "STOPPED", label: "Стоп", color: "bg-red-100 text-red-800" },
+  { value: "IN_PROGRESS", label: "В работе", color: "bg-[#7700FF]/20 text-[#C4B5FD] border border-[#7700FF]/40" },
+  { value: "DONE", label: "Сделано", color: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" },
+  { value: "STOPPED", label: "Стоп", color: "bg-red-500/15 text-red-300 border border-red-500/30" },
 ];
 
 function getCurrentWeek() {
@@ -258,18 +258,18 @@ export default function MyReportsPage() {
   const canWithdraw = report?.status === "SUBMITTED" && report.id !== "new";
 
   return (
-    <>
-      <Header />
+    <div className="min-h-screen bg-[#0D0E14] text-[#F2F4F8]">
+      <Header dark />
       <div className="flex flex-col h-[calc(100vh-64px)]">
-        <div className="border-b bg-white flex px-4 py-2 gap-2">
+        <div className="border-b border-[#272B3B] bg-[#13151E] flex px-4 py-2.5 gap-2">
           {[year - 1, year, year + 1].map((y) => (
             <button
               key={y}
               onClick={() => setYear(y)}
               className={`px-4 py-1.5 rounded text-sm font-medium ${
                 year === y
-                  ? "bg-blue-100 text-blue-800"
-                  : "hover:bg-gray-100 text-[#9CA4BA]"
+                  ? "bg-[#7700FF] text-white shadow-[0_2px_12px_rgba(119,0,255,0.45)]"
+                  : "hover:bg-[#1C1F29] text-[#9CA4BA]"
               }`}
             >
               {y}
@@ -278,31 +278,31 @@ export default function MyReportsPage() {
         </div>
 
         <div className="flex flex-1 overflow-hidden">
-          <aside className="w-24 border-r bg-gray-50 overflow-y-auto shrink-0">
+          <aside className="w-36 border-r border-[#272B3B] bg-[#13151E] overflow-y-auto shrink-0">
             <div className="p-2 space-y-1">
               {Array.from({ length: 52 }, (_, i) => i + 1).map((w) => {
                 const isSubmitted =
                   weekStatuses[w] === "SUBMITTED" || weekStatuses[w] === "APPROVED";
                 const isActive = week === w;
-                let btnClass = "hover:bg-gray-200 text-[#CBD5E1]";
+                let btnClass = "hover:bg-[#1F2333] text-[#9AA4BA]";
                 if (isActive) btnClass = "bg-[#7700FF] text-white shadow-[0_2px_10px_rgba(119,0,255,0.35)] font-medium shadow-sm";
                 else if (isSubmitted)
                   btnClass =
-                    "bg-green-100 text-green-800 font-medium border border-green-200";
+                    "bg-emerald-500/10 text-emerald-300 font-medium border border-emerald-500/25 hover:bg-emerald-500/20";
                 return (
                   <button
                     key={w}
                     onClick={() => setWeek(w)}
                     className={`w-full text-center py-2 rounded text-sm transition-colors ${btnClass}`}
                   >
-                    Нед. {w}
+                    Неделя {w}
                   </button>
                 );
               })}
             </div>
           </aside>
 
-          <main className="flex-1 overflow-y-auto p-6 bg-white">
+          <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0D0E14]">
             <div className="max-w-6xl mx-auto">
               <div className="flex justify-between items-end mb-6 gap-4 flex-wrap">
                 <div>
@@ -329,14 +329,14 @@ export default function MyReportsPage() {
                         setCopyWeek(e.target.value);
                         handleCopyTasks(e.target.value);
                       }}
-                      className="border border-gray-300 rounded px-3 py-2 text-sm bg-white hover:bg-gray-50 cursor-pointer"
+                      className="border border-[#2E3446] rounded-xl px-3 py-2 text-sm bg-[#161822] text-[#F2F4F8] hover:border-[#7700FF] cursor-pointer outline-none"
                     >
-                      <option value="">Скопировать из...</option>
+                      <option className="bg-[#161822] text-[#F2F4F8]" value="">Скопировать из...</option>
                       {Array.from({ length: 52 }, (_, i) => i + 1)
                         .filter((w) => w !== week)
                         .map((w) => (
                           <option key={w} value={w}>
-                            Нед. {w}
+                            Неделя {w}
                           </option>
                         ))}
                     </select>
@@ -344,14 +344,14 @@ export default function MyReportsPage() {
                   <button
                     onClick={addRow}
                     disabled={!isEditable}
-                    className="border border-blue-600 text-blue-600 px-4 py-2 rounded hover:bg-blue-50 disabled:opacity-50"
+                    className="border border-[#7700FF]/50 bg-[#7700FF]/10 text-[#D6BCFA] px-4 py-2 rounded-xl hover:bg-[#7700FF]/20 transition-all disabled:opacity-50"
                   >
                     + Добавить
                   </button>
                   <button
                     onClick={handleSave}
                     disabled={saving || loading || !isEditable}
-                    className="bg-[#7700FF] text-white shadow-[0_2px_10px_rgba(119,0,255,0.35)] px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                    className="bg-[#7700FF] text-white shadow-[0_2px_10px_rgba(119,0,255,0.35)] px-6 py-2 rounded hover:bg-[#8B1FFF] disabled:opacity-50"
                   >
                     {saving ? "Сохранение..." : "Сохранить"}
                   </button>
@@ -359,7 +359,7 @@ export default function MyReportsPage() {
                     <button
                       onClick={handleSubmitReport}
                       disabled={tasks.length === 0 || saving}
-                      className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 disabled:opacity-50"
+                      className="bg-emerald-600 text-white px-6 py-2 rounded-xl hover:bg-emerald-500 shadow-[0_4px_14px_rgba(16,185,129,0.3)] transition-all disabled:opacity-50"
                     >
                       Отправить
                     </button>
@@ -368,7 +368,7 @@ export default function MyReportsPage() {
                     <button
                       onClick={handleWithdraw}
                       disabled={saving}
-                      className="bg-orange-600 text-white px-6 py-2 rounded hover:bg-orange-700 disabled:opacity-50"
+                      className="bg-amber-600 text-white px-6 py-2 rounded-xl hover:bg-amber-500 transition-all disabled:opacity-50"
                     >
                       {saving ? "Отзыв..." : "Отозвать для редактирования"}
                     </button>
@@ -379,12 +379,12 @@ export default function MyReportsPage() {
               {loading ? (
                 <p className="text-[#6F7891]">Загрузка...</p>
               ) : tasks.length === 0 ? (
-                <div className="text-center py-20 border-2 border-dashed rounded-lg">
+                <div className="text-center py-20 border-2 border-dashed border-[#272B3B] bg-[#161822]/50 rounded-2xl">
                   <p className="text-[#6F7891] mb-4">На эту неделю пока нет задач.</p>
                   {isEditable && (
                     <button
                       onClick={addRow}
-                      className="text-blue-600 hover:underline"
+                      className="text-[#A78BFA] hover:text-white hover:underline"
                     >
                       Добавить первую задачу
                     </button>
@@ -392,12 +392,12 @@ export default function MyReportsPage() {
                 </div>
               ) : (
                 <div
-                  className={`border rounded-lg overflow-hidden ${
-                    !isEditable ? "bg-gray-50" : ""
+                  className={`bg-[#161822] border border-[#272B3B] rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.45)] ${
+                    !isEditable ? "opacity-90" : ""
                   }`}
                 >
                   <table className="w-full text-sm text-left">
-                    <thead className="bg-gray-100 border-b">
+                    <thead className="bg-[#191C2B] border-b border-[#272B3B] text-xs uppercase tracking-wider text-[#8A93A8]">
                       <tr>
                         <th className="px-3 py-3 font-medium w-1/4">Проект / Шифр</th>
                         <th className="px-3 py-3 font-medium w-40">Тип документа</th>
@@ -407,11 +407,11 @@ export default function MyReportsPage() {
                         {isEditable && <th className="px-3 py-3 w-10"></th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody className="divide-y divide-[#222635]">
                       {tasks.map((task, idx) => (
                         <tr
                           key={idx}
-                          className={`hover:bg-gray-100 group ${
+                          className={`hover:bg-[#1C1F29] group ${
                             !isEditable ? "opacity-75" : ""
                           }`}
                         >
@@ -424,7 +424,7 @@ export default function MyReportsPage() {
                                 updateTask(idx, "projectLabel", e.target.value)
                               }
                               placeholder="Например: ЦОД-001"
-                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
+                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-[#7700FF] rounded px-2 py-1 disabled:text-[#9CA4BA]"
                             />
                           </td>
                           <td className="p-2">
@@ -436,7 +436,7 @@ export default function MyReportsPage() {
                                 updateTask(idx, "docType", e.target.value)
                               }
                               placeholder="Например: РД"
-                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
+                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-[#7700FF] rounded px-2 py-1 disabled:text-[#9CA4BA]"
                             />
                           </td>
                           <td className="p-2">
@@ -453,7 +453,7 @@ export default function MyReportsPage() {
                                     parseInt(e.target.value) || 0
                                   )
                                 }
-                                className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
+                                className="w-full bg-transparent border-none focus:ring-2 focus:ring-[#7700FF] rounded px-2 py-1 disabled:text-[#9CA4BA]"
                               />
                               {task.quantityLabel && (
                                 <span className="text-xs text-[#6F7891] whitespace-nowrap">
@@ -471,7 +471,7 @@ export default function MyReportsPage() {
                                 updateTask(idx, "note", e.target.value)
                               }
                               placeholder="..."
-                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1 disabled:text-[#9CA4BA]"
+                              className="w-full bg-transparent border-none focus:ring-2 focus:ring-[#7700FF] rounded px-2 py-1 disabled:text-[#9CA4BA]"
                             />
                           </td>
                           <td className="p-2">
@@ -485,15 +485,15 @@ export default function MyReportsPage() {
                                   e.target.value === "" ? null : e.target.value
                                 )
                               }
-                              className={`w-full border-none rounded px-2 py-1 text-xs font-medium focus:ring-2 focus:ring-blue-500 ${
+                              className={`w-full border-none rounded px-2 py-1 text-xs font-medium focus:ring-2 focus:ring-[#7700FF] ${
                                 task.status
                                   ? STATUS_OPTIONS.find(
                                       (s) => s.value === task.status
                                     )?.color || ""
-                                  : "bg-gray-100 text-[#9CA4BA]"
+                                  : "bg-[#10121B] text-[#9CA4BA] border border-[#2E3446]"
                               } disabled:opacity-80`}
                             >
-                              <option value="">—</option>
+                              <option className="bg-[#161822] text-[#F2F4F8]" value="">—</option>
                               {STATUS_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
                                   {opt.label}
@@ -521,6 +521,6 @@ export default function MyReportsPage() {
           </main>
         </div>
       </div>
-    </>
+    </div>
   );
 }

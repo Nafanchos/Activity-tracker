@@ -2,7 +2,7 @@
 
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { isAdminRole, ROLE_LABELS } from "@/lib/roles";
 
 interface HeaderProps {
@@ -26,6 +26,38 @@ export default function Header({
   if (!session?.user) return null;
 
   const isAdmin = isAdminRole(session.user.role);
+  const isRegularUser = session.user.role === "USER";
+  const [pwdOpen, setPwdOpen] = useState(false);
+  const [curPwd, setCurPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [pwdLoading, setPwdLoading] = useState(false);
+  const [pwdMsg, setPwdMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwdLoading(true);
+    setPwdMsg(null);
+    try {
+      const res = await fetch("/api/profile/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: curPwd, newPassword: newPwd }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setPwdMsg({ type: "ok", text: "Пароль успешно изменён!" });
+        setCurPwd("");
+        setNewPwd("");
+        setTimeout(() => { setPwdOpen(false); setPwdMsg(null); }, 1200);
+      } else {
+        setPwdMsg({ type: "err", text: data.error || "Ошибка смены пароля" });
+      }
+    } catch {
+      setPwdMsg({ type: "err", text: "Ошибка сети" });
+    } finally {
+      setPwdLoading(false);
+    }
+  }
   const displayName = session.user.name || session.user.email;
   const roleLabel = ROLE_LABELS[session.user.role] || "Сотрудник";
 
@@ -64,6 +96,7 @@ export default function Header({
     : "border border-blue-200 px-3 py-1.5 rounded hover:bg-blue-50 text-gray-700 text-sm whitespace-nowrap";
 
   return (
+    <>
     <header className={wrapperClasses}>
       <div className={baseClasses}>
         {/* Левая часть */}
@@ -92,6 +125,15 @@ export default function Header({
         {/* Правая часть */}
         <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
           {beforeUser}
+          {isRegularUser && (
+            <button
+              type="button"
+              onClick={() => { setPwdOpen(true); setPwdMsg(null); }}
+              className="border border-[#7700FF]/50 bg-[#7700FF]/15 hover:bg-[#7700FF] text-[#D6BCFA] hover:text-white px-3 py-1.5 rounded-lg text-sm transition-all whitespace-nowrap"
+            >
+              Сменить пароль
+            </button>
+          )}
           {isAdmin && (
             <Link href="/admin/users" className={linkClass}>
               Сотрудники
@@ -111,5 +153,37 @@ export default function Header({
         </div>
       </div>
     </header>
+      {pwdOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <form onSubmit={handleChangePassword} className="bg-[#161822] border border-[#272B3B] rounded-2xl p-6 w-full max-w-sm shadow-[0_16px_48px_rgba(0,0,0,0.65)] space-y-4 text-[#F2F4F8]">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-bold">Смена пароля</h3>
+              <button type="button" onClick={() => setPwdOpen(false)} className="text-[#8A93A8] hover:text-white text-lg">✕</button>
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-[#8A93A8] mb-1">Текущий пароль</label>
+              <input type="password" required value={curPwd} onChange={(e) => setCurPwd(e.target.value)} className="w-full bg-[#10121B] border border-[#2E3446] focus:border-[#7700FF] rounded-lg px-3 py-2 text-white outline-none" />
+            </div>
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-[#8A93A8] mb-1">Новый пароль (мин. 6 символов)</label>
+              <input type="password" required minLength={6} value={newPwd} onChange={(e) => setNewPwd(e.target.value)} className="w-full bg-[#10121B] border border-[#2E3446] focus:border-[#7700FF] rounded-lg px-3 py-2 text-white outline-none" />
+            </div>
+            {pwdMsg && (
+              <p className={`text-sm px-3 py-2 rounded-lg ${pwdMsg.type === "ok" ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-red-500/15 text-red-300 border border-red-500/30"}`}>
+                {pwdMsg.text}
+              </p>
+            )}
+            <div className="flex gap-2 pt-1">
+              <button type="submit" disabled={pwdLoading} className="flex-1 bg-[#7700FF] hover:bg-[#8B1FFF] text-white py-2 rounded-xl font-medium shadow-[0_4px_16px_rgba(119,0,255,0.35)] disabled:opacity-50">
+                {pwdLoading ? "Сохранение..." : "Сохранить"}
+              </button>
+              <button type="button" onClick={() => setPwdOpen(false)} className="px-4 py-2 rounded-xl border border-[#2E3446] text-[#9CA4BA] hover:text-white">
+                Отмена
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
   );
 }
