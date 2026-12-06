@@ -1,4 +1,4 @@
-New-Item -ItemType Directory -Force -Path "app/api/profile/password" | Out-Null; node -e 'require("fs").writeFileSync("app/api/profile/password/route.ts", `import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -45,4 +45,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Ошибка сервера" }, { status: 500 });
   }
 }
-`, "utf8"); console.log("Password API created!");'
