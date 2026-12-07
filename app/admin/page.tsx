@@ -193,7 +193,7 @@ export default function AdminPage() {
 
         {/* Основная область отчётов */}
         <main className="flex-1 overflow-y-auto p-6 sm:p-8 bg-[#0D0E14]">
-          <div className="max-w-7xl mx-auto w-full">
+          <div className="max-w-5xl mx-auto w-full">
             <div className="flex justify-between items-center mb-6 gap-4 flex-wrap">
               <div>
                 <span className="text-xs uppercase tracking-wider text-[#9D89FF] font-semibold">
@@ -212,8 +212,24 @@ export default function AdminPage() {
               </button>
             </div>
 
-            <div className="flex flex-col xl:flex-row items-start gap-8 w-full">
-              <div className="flex-1 min-w-0 w-full">
+            {!loading && submissionStatus.length > 0 && (
+              <div className="mb-6">
+                <div className="text-xs uppercase tracking-wider text-[#8A93A8] font-semibold mb-2.5">
+                  Статус сдачи ({submissionStatus.filter((x) => x.submitted).length}/{submissionStatus.length})
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">
+                  {submissionStatus.map((emp) => (
+                    <div key={emp.id} className="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg bg-[#161822]/60 hover:bg-[#161822] transition-colors">
+                      <span className="text-sm text-[#E2E8F0] truncate" title={emp.name}>{emp.name}</span>
+                      <span className={"shrink-0 px-2.5 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap " + (emp.submitted ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-red-500/15 text-red-300 border-red-500/30")}>
+                        {emp.submitted ? "Сдан" : "Не сдан"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {loading ? (
               <div className="w-full bg-[#161822] border border-[#272B3B] rounded-2xl p-12 text-center text-[#9CA4BA] shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
                 Загрузка отчётов...
@@ -297,26 +313,7 @@ export default function AdminPage() {
               </div>
             )}
           </div>
-                      </div>
-              {!loading && submissionStatus.length > 0 && (
-                <div className="w-full xl:w-72 shrink-0 xl:sticky xl:top-2">
-                  <div className="text-xs uppercase tracking-wider text-[#8A93A8] font-semibold mb-3 px-1">
-                    Статус сдачи ({submissionStatus.filter((x) => x.submitted).length}/{submissionStatus.length})
-                  </div>
-                  <div className="space-y-2">
-                    {submissionStatus.map((emp) => (
-                      <div key={emp.id} className="flex items-center justify-between gap-3 px-2 py-1.5 rounded-lg hover:bg-[#161822]/80 transition-colors">
-                        <span className="text-sm text-[#E2E8F0] truncate" title={emp.name}>{emp.name}</span>
-                        <span className={"shrink-0 px-2.5 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap " + (emp.submitted ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" : "bg-red-500/15 text-red-300 border-red-500/30")}>
-                          {emp.submitted ? "Сдан" : "Не сдан"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-        </main>
+                </main>
       </div>
     </div>
   );
