@@ -255,7 +255,7 @@ export default function MyReportsPage() {
     );
 
   const isEditable = report?.status === "DRAFT";
-  const canWithdraw = report?.status === "SUBMITTED" && report.id !== "new";
+  const canWithdraw = (report?.status === "SUBMITTED" || report?.status === "APPROVED") && report.id !== "new";
 
   return (
     <div className="min-h-screen bg-[#0D0E14] text-[#F2F4F8]">
@@ -370,7 +370,7 @@ export default function MyReportsPage() {
                       disabled={saving}
                       className="bg-amber-600 text-white px-6 py-2 rounded-xl hover:bg-amber-500 transition-all disabled:opacity-50"
                     >
-                      {saving ? "Отзыв..." : "Отозвать для редактирования"}
+                      {saving ? "Отзыв..." : "Отозвать отчёт"}
                     </button>
                   )}
                 </div>

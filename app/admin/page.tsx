@@ -164,7 +164,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-view bg-[#0D0E14] text-[#F2F4F8] selection:bg-[#7700FF]/selection:text-white">
-      <Header dark afterNav={yearsSelector} afterLogout={dashboardLink} />
+      <Header dark afterNav={yearsSelector}  />
       <div className="flex h-[calc(100vh-61px)] overflow-hidden">
         {/* Левая колонка недель */}
         <aside className="w-36 border-r border-[#272B3B] bg-[#13151E] overflow-y-auto shrink-0">
