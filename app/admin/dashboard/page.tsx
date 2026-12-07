@@ -54,6 +54,7 @@ type DashboardData = {
   };
   weeklyActivity?: WeeklyActivity;
   utilization?: ChartItem[];
+  utilizationWithoutAdmin?: ChartItem[];
 };
 
 const CIRCUIT_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%239A40FF' stroke-width='1' opacity='0.22'%3E%3Cpath d='M20 30h35v30h35'/%3E%3Cpath d='M140 30h40'/%3E%3Cpath d='M20 100h45v35'/%3E%3Cpath d='M110 100h65v30'/%3E%3Cpath d='M95 25v25'/%3E%3Cpath d='M65 135v40'/%3E%3Cpath d='M135 170v-35'/%3E%3Ccircle cx='90' cy='60' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='65' cy='100' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='135' cy='100' r='2.5' fill='%239A40FF'/%3E%3Crect x='155' y='22' width='14' height='18' rx='2'/%3E%3Cpath d='M158 27h8M158 31h8M158 35h5'/%3E%3Crect x='22' y='155' width='14' height='18' rx='2'/%3E%3Cpath d='M25 160h8M25 164h8M25 168h5'/%3E%3C/g%3E%3C/svg%3E")`;
@@ -158,6 +159,7 @@ export default function DashboardPage() {
   const weeklyWeeks = data?.weeklyActivity?.weeks ?? [];
   const weeklyEmployees = data?.weeklyActivity?.employees ?? [];
   const utilizationData = data?.utilization ?? [];
+  const utilizationNoAdminData = data?.utilizationWithoutAdmin ?? [];
 
   const filters = (
     <div className="flex items-center gap-2">
@@ -295,7 +297,7 @@ export default function DashboardPage() {
                     <button
                       key={emp.id}
                       onClick={() => setSelectedEmployeeId(isSelected ? null : emp.id)}
-                      className={`w-full text-left rounded-2xl border p-4 transition-all duration-300 ${isSelected ? "bg-[#1D1B2E] border-[#9A40FF] shadow-[0_0_28px_rgba(119,0,255,0.45)]" : "bg-[#161822]/95 border-[#272B3B] hover:border-[#7700FF]/70 hover:bg-[#1A1D2B] shadow-[0_8px_28px_rgba(0,0,0,0.45)] hover:shadow-[0_0_24px_rgba(119,0,255,0.25)]"}`}
+                      className={`w-full text-left rounded-2xl border p-4 transition-all duration-300 ${isSelected ? "bg-[#1D1B2E]/95 border-double border-4 border-white shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_30px_rgba(255,255,255,0.45)] -translate-y-0.5" : "bg-[#161822]/90 border-double border-4 border-white/75 hover:border-white hover:bg-[#1A1D2B]/95 shadow-[0_10px_26px_rgba(0,0,0,0.5),0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.55),0_0_28px_rgba(255,255,255,0.38)] hover:-translate-y-0.5"}`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-[#272B3B]">
                         <h3 className="font-bold text-[#F2F4F8] text-sm sm:text-base truncate" title={emp.name}>{emp.name}</h3>
@@ -303,18 +305,15 @@ export default function DashboardPage() {
                       </div>
                       <div className="grid grid-cols-3 gap-2.5">
                         <div className="bg-[#10121B] border border-[#272B3B] rounded-xl p-2.5 flex flex-col items-center justify-center text-center">
-                          <span className="text-2xl leading-none mb-1.5" aria-hidden="true">📁</span>
-                          <span className="text-lg font-bold text-[#C4B5FD] leading-none">{emp.allProjects.length}</span>
+                          <span className="text-xl sm:text-2xl font-bold text-[#C4B5FD] leading-none">{emp.allProjects.length}</span>
                           <span className="text-[10px] uppercase tracking-wider text-[#8A93A8] mt-1">проектов</span>
                         </div>
                         <div className="bg-[#10121B] border border-[#272B3B] rounded-xl p-2.5 flex flex-col items-center justify-center text-center">
-                          <span className="text-2xl leading-none mb-1.5" aria-hidden="true">📄</span>
-                          <span className="text-lg font-bold text-emerald-300 leading-none">{emp.totalDocs}</span>
+                          <span className="text-xl sm:text-2xl font-bold text-emerald-300 leading-none">{emp.totalDocs}</span>
                           <span className="text-[10px] uppercase tracking-wider text-[#8A93A8] mt-1">документов</span>
                         </div>
                         <div className="bg-[#10121B] border border-[#272B3B] rounded-xl p-2.5 flex flex-col items-center justify-center text-center">
-                          <span className="text-2xl leading-none mb-1.5" aria-hidden="true">✅</span>
-                          <span className="text-lg font-bold text-sky-300 leading-none">{emp.totalTasks}</span>
+                          <span className="text-xl sm:text-2xl font-bold text-sky-300 leading-none">{emp.totalTasks}</span>
                           <span className="text-[10px] uppercase tracking-wider text-[#8A93A8] mt-1">задач</span>
                         </div>
                       </div>
@@ -325,7 +324,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex-1 min-w-0 order-1 lg:order-2">
-              <div className="h-full bg-[#161822]/95 backdrop-blur-md border border-[#272B3B] rounded-2xl p-4 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)] space-y-6">
+              <div className="h-full bg-transparent rounded-2xl p-2 sm:p-4 space-y-6">
                 <div>
                   <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[#7700FF] shadow-[0_0_8px_#7700FF]" />
@@ -348,19 +347,34 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="border-t border-[#272B3B] pt-5">
-                  <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                    Утилизация
-                  </h3>
-                  {(() => {
-                    const util = isEmployeeView ? selectedEmployee?.utilization || [] : utilizationData;
-                    return util.length > 0 ? (
-                      <UtilizationChart data={util} />
-                    ) : (
-                      <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
-                    );
-                  })()}
+                <div className="border-t border-[#272B3B]/60 pt-5 grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  <div>
+                    <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                      Утилизация
+                    </h3>
+                    {(() => {
+                      const util = isEmployeeView ? selectedEmployee?.utilization || [] : utilizationData;
+                      return util.length > 0 ? (
+                        <UtilizationChart data={util} />
+                      ) : (
+                        <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
+                      );
+                    })()}
+                  </div>
+                  {!isEmployeeView && (
+                    <div>
+                      <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#9A40FF] shadow-[0_0_8px_#9A40FF]" />
+                        Утилизация (без адм. деятельности)
+                      </h3>
+                      {utilizationNoAdminData.length > 0 ? (
+                        <UtilizationChart data={utilizationNoAdminData} />
+                      ) : (
+                        <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -370,9 +384,9 @@ export default function DashboardPage() {
 
       {selectedEmployee && (
         <>
-          <div className="fixed inset-y-0 left-0 w-full lg:w-[46vw] z-40 bg-black/50 lg:bg-black/30 backdrop-blur-sm lg:backdrop-blur-none" onClick={() => setSelectedEmployeeId(null)} />
-          <div className="fixed inset-y-0 left-0 z-50 w-full lg:w-[46vw] lg:max-w-[820px] pointer-events-none lg:p-3">
-            <div className="pointer-events-auto h-full bg-[#161822] lg:rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.75),0_0_30px_rgba(119,0,255,0.25)] border border-[#7700FF]/50 flex flex-col overflow-hidden">
+          <div className="fixed inset-y-0 left-0 w-full lg:w-[360px] xl:w-[390px] lg:left-8 z-40 bg-black/40 lg:bg-transparent" onClick={() => setSelectedEmployeeId(null)} />
+          <div className="fixed inset-y-0 left-0 z-50 w-full lg:w-[360px] xl:w-[390px] lg:left-8 pointer-events-none lg:py-3">
+            <div className="pointer-events-auto h-full bg-[#161822] lg:rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.45),0_0_28px_rgba(154,64,255,0.55),0_0_12px_rgba(255,255,255,0.2)] border border-white/60 flex flex-col overflow-hidden">
               <div className="bg-gradient-to-r from-[#5800CC] via-[#7700FF] to-[#9633FF] text-white px-5 py-3.5 flex justify-between items-center shrink-0">
                 <h2 className="font-bold text-base sm:text-lg truncate">{selectedEmployee.name}</h2>
                 <button onClick={() => setSelectedEmployeeId(null)} className="text-white/80 hover:text-white text-2xl leading-none ml-2 shrink-0">✕</button>

@@ -343,6 +343,7 @@ export async function GET(req: Request) {
       },
       weeklyActivity,
       utilization,
+      utilizationWithoutAdmin: employees.filter((e) => { if (e.totalTasks <= 0) return false; const nonAdminTasks = e.allTasks.filter((t) => !(t.projects.length > 0 && t.projects.every((p) => p.name.toLowerCase().includes("административн")))); const hasNonAdminProject = e.allProjects.some((p) => !p.name.toLowerCase().includes("административн")); return hasNonAdminProject || nonAdminTasks.length > 0; }).map((e) => ({ name: e.name, value: e.totalTasks })),
     });
   } catch (error) {
     console.error(error);
