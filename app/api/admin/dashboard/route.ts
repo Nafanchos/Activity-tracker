@@ -343,6 +343,27 @@ export async function GET(req: Request) {
       },
       weeklyActivity,
       utilization,
+      utilizationAdmin: employees
+        .map((e) => {
+          const val = e.allProjects
+            .filter((p) => p.name.toLowerCase().includes("адм") || p.name.toLowerCase().includes("внутрен"))
+            .reduce((sum, p) => sum + p.tasks.reduce((ts, t) => ts + t.count, 0), 0);
+          return { name: e.name, value: val };
+        })
+        .filter((x) => x.value > 0)
+        .sort((a, b) => b.value - a.value),
+      utilizationProject: employees
+        .map((e) => {
+          const val = e.allProjects
+            .filter((p) => {
+              const n = p.name.toLowerCase().trim();
+              return n !== "" && n !== "—" && n !== "-" && !n.includes("внепроект") && !n.includes("адм") && !n.includes("внутрен");
+            })
+            .reduce((sum, p) => sum + p.tasks.reduce((ts, t) => ts + t.count, 0), 0);
+          return { name: e.name, value: val };
+        })
+        .filter((x) => x.value > 0)
+        .sort((a, b) => b.value - a.value),
       utilizationWithoutAdmin: employees.filter((e) => { if (e.totalTasks <= 0) return false; const nonAdminTasks = e.allTasks.filter((t) => !(t.projects.length > 0 && t.projects.every((p) => p.name.toLowerCase().includes("административн")))); const hasNonAdminProject = e.allProjects.some((p) => !p.name.toLowerCase().includes("административн")); return hasNonAdminProject || nonAdminTasks.length > 0; }).map((e) => ({ name: e.name, value: e.totalTasks })),
     });
   } catch (error) {

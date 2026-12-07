@@ -54,7 +54,8 @@ type DashboardData = {
   };
   weeklyActivity?: WeeklyActivity;
   utilization?: ChartItem[];
-  utilizationWithoutAdmin?: ChartItem[];
+  utilizationAdmin?: ChartItem[];
+  utilizationProject?: ChartItem[];
 };
 
 const CIRCUIT_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%239A40FF' stroke-width='1' opacity='0.22'%3E%3Cpath d='M20 30h35v30h35'/%3E%3Cpath d='M140 30h40'/%3E%3Cpath d='M20 100h45v35'/%3E%3Cpath d='M110 100h65v30'/%3E%3Cpath d='M95 25v25'/%3E%3Cpath d='M65 135v40'/%3E%3Cpath d='M135 170v-35'/%3E%3Ccircle cx='90' cy='60' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='65' cy='100' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='135' cy='100' r='2.5' fill='%239A40FF'/%3E%3Crect x='155' y='22' width='14' height='18' rx='2'/%3E%3Cpath d='M158 27h8M158 31h8M158 35h5'/%3E%3Crect x='22' y='155' width='14' height='18' rx='2'/%3E%3Cpath d='M25 160h8M25 164h8M25 168h5'/%3E%3C/g%3E%3C/svg%3E")`;
@@ -159,7 +160,8 @@ export default function DashboardPage() {
   const weeklyWeeks = data?.weeklyActivity?.weeks ?? [];
   const weeklyEmployees = data?.weeklyActivity?.employees ?? [];
   const utilizationData = data?.utilization ?? [];
-  const utilizationNoAdminData = data?.utilizationWithoutAdmin ?? [];
+  const utilizationAdminData = data?.utilizationAdmin ?? [];
+  const utilizationProjectData = data?.utilizationProject ?? [];
 
   const filters = (
     <div className="flex items-center gap-2">
@@ -347,32 +349,51 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div className="border-t border-[#272B3B]/60 pt-5 grid grid-cols-1 xl:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                      Утилизация
-                    </h3>
-                    {(() => {
-                      const util = isEmployeeView ? selectedEmployee?.utilization || [] : utilizationData;
-                      return util.length > 0 ? (
-                        <UtilizationChart data={util} />
-                      ) : (
-                        <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
-                      );
-                    })()}
-                  </div>
-                  {!isEmployeeView && (
+                <div className="border-t border-[#272B3B]/50 pt-5 bg-transparent">
+                  {isEmployeeView ? (
                     <div>
                       <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#9A40FF] shadow-[0_0_8px_#9A40FF]" />
-                        Утилизация (без адм. деятельности)
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                        Утилизация
                       </h3>
-                      {utilizationNoAdminData.length > 0 ? (
-                        <UtilizationChart data={utilizationNoAdminData} />
+                      {(selectedEmployee?.utilization || []).length > 0 ? (
+                        <UtilizationChart data={selectedEmployee!.utilization} />
                       ) : (
                         <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
                       )}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 bg-transparent">
+                      <div className="bg-transparent">
+                        <h3 className="text-[#F2F4F8] font-semibold mb-2 text-sm sm:text-base text-center">
+                          Утилизация (общая)
+                        </h3>
+                        {utilizationData.length > 0 ? (
+                          <UtilizationChart data={utilizationData} />
+                        ) : (
+                          <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
+                        )}
+                      </div>
+                      <div className="bg-transparent">
+                        <h3 className="text-[#F2F4F8] font-semibold mb-2 text-sm sm:text-base text-center">
+                          Утилизация административной деятельности
+                        </h3>
+                        {utilizationAdminData.length > 0 ? (
+                          <UtilizationChart data={utilizationAdminData} />
+                        ) : (
+                          <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
+                        )}
+                      </div>
+                      <div className="bg-transparent">
+                        <h3 className="text-[#F2F4F8] font-semibold mb-2 text-sm sm:text-base text-center">
+                          Утилизация проектной деятельности
+                        </h3>
+                        {utilizationProjectData.length > 0 ? (
+                          <UtilizationChart data={utilizationProjectData} />
+                        ) : (
+                          <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>

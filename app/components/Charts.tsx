@@ -258,176 +258,91 @@ export function WeeklyActivityChart({
 
 // ===== Утилизация: SVG-бублик с % и выравниванием влево =====
 export function UtilizationChart({ data }: { data: { name: string; value: number }[] }) {
-  const total = data.reduce((s, d) => s + d.value, 0);
-  if (total === 0) return null;
+  const total = data.reduce((sum, item) => sum + item.value, 0);
+  if (total === 0) return <p className="text-[#6F7891] text-sm text-center py-8">Нет данных</p>;
 
-  const width = 500;
-  const height = 380;
-  const cx = width / 2;
-  const cy = height / 2;
-  const innerRadius = 60;
-  const maxValue = Math.max(...data.map(d => d.value));
+  const renderLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }: any) => {
+    const pct = Math.round((percent || 0) * 100);
+    if (pct < 4) return null;
+    const RADIAN = Math.PI / 180;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.52;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    const shortName = String(name || "").split(" ")[0];
 
-  function getColor(value: number) {
-    const t = 0.25 + 0.75 * (value / maxValue);
-    const r = Math.round(191 + (30 - 191) * t);
-    const g = Math.round(219 + (64 - 219) * t);
-    const b = Math.round(254 + (175 - 254) * t);
-    return `rgb(${r},${g},${b})`;
-  }
-
-  type Seg = {
-    path: string;
-    color: string;
-    value: number;
-    percent: string;
-    valueX: number;
-    valueY: number;
-    lineStartX: number;
-    lineStartY: number;
-    lineEndX: number;
-    lineEndY: number;
-    labelX: number;
-    labelY: number;
-    labelAnchor: "start" | "end";
-    sign: 1 | -1;
-    name: string;
-    words: string[];
+    return (
+      <g>
+        <text x={x} y={y - 3} textAnchor="middle" fill="#FFFFFF" fontSize={13} fontWeight={700} style={{ textShadow: "0 0 8px rgba(0,0,0,0.85)" }}>
+          {pct}%
+        </text>
+        <text x={x} y={y + 11} textAnchor="middle" fill="#E2E8F0" fontSize={10} fontWeight={500} style={{ textShadow: "0 0 6px rgba(0,0,0,0.9)" }}>
+          {shortName}
+        </text>
+      </g>
+    );
   };
-
-  let startAngle = -Math.PI / 2;
-  const segs: Seg[] = [];
-
-  for (const d of data) {
-    const angle = (d.value / total) * Math.PI * 2;
-    const endAngle = startAngle + angle;
-    const thickness = 22 + (d.value / maxValue) * 55;
-    const outerRadius = innerRadius + thickness;
-
-    const x1 = cx + innerRadius * Math.cos(startAngle);
-    const y1 = cy + innerRadius * Math.sin(startAngle);
-    const x2 = cx + innerRadius * Math.cos(endAngle);
-    const y2 = cy + innerRadius * Math.sin(endAngle);
-    const x3 = cx + outerRadius * Math.cos(endAngle);
-    const y3 = cy + outerRadius * Math.sin(endAngle);
-    const x4 = cx + outerRadius * Math.cos(startAngle);
-    const y4 = cy + outerRadius * Math.sin(startAngle);
-    const largeArc = angle > Math.PI ? 1 : 0;
-    const path = `M ${x1} ${y1} A ${innerRadius} ${innerRadius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${outerRadius} ${outerRadius} 0 ${largeArc} 0 ${x4} ${y4} Z`;
-
-    const midAngle = startAngle + angle / 2;
-    const midCos = Math.cos(midAngle);
-    const midSin = Math.sin(midAngle);
-    const sign: 1 | -1 = midCos >= 0 ? 1 : -1;
-
-    const valueR = (innerRadius + outerRadius) / 2;
-    const valueX = cx + valueR * midCos;
-    const valueY = cy + valueR * midSin;
-
-    const lineStartX = cx + (outerRadius + 8) * midCos;
-    const lineStartY = cy + (outerRadius + 8) * midSin;
-    const lineEndX = cx + sign * (cx - 110);
-    const lineEndY = lineStartY;
-
-    segs.push({
-      path,
-      color: getColor(d.value),
-      value: d.value,
-      percent: ((d.value / total) * 100).toFixed(0),
-      valueX,
-      valueY,
-      lineStartX,
-      lineStartY,
-      lineEndX,
-      lineEndY,
-      labelX: lineEndX + sign * 8,
-      labelY: lineEndY,
-      labelAnchor: sign > 0 ? "start" : "end",
-      sign,
-      name: d.name,
-      words: d.name.split(" "),
-    });
-
-    startAngle = endAngle;
-  }
-
-  const minGap = 44;
-  const adjust = (arr: Seg[]) => {
-    arr.sort((a, b) => a.labelY - b.labelY);
-    for (let i = 1; i < arr.length; i++) {
-      if (arr[i].labelY - arr[i - 1].labelY < minGap) {
-        arr[i].labelY = arr[i - 1].labelY + minGap;
-        arr[i].lineEndY = arr[i].labelY;
-      }
-    }
-  };
-  adjust(segs.filter(s => s.sign > 0));
-  adjust(segs.filter(s => s.sign < 0));
 
   return (
-    <div className="flex justify-start py-2 pl-2">
-      <svg
-        viewBox={`-100 -30 ${width + 200} ${height + 60}`}
-        className="w-full max-w-[560px] h-auto"
-        style={{ overflow: "visible" }}
-      >
-        {segs.map((s, i) => {
-          const lineCount = s.words.length;
-          const lineHeight = 16;
-          const totalLabelH = lineCount * lineHeight;
-          const startY = s.labelY - totalLabelH / 2 + lineHeight / 2;
-
-          return (
-            <g key={i}>
-              <path d={s.path} fill={s.color} stroke="#e0f2fe" strokeWidth={1.5} />
-              <text
-                x={s.valueX}
-                y={s.valueY - 6}
-                fill="#ffffff"
-                fontSize={20}
-                fontWeight={700}
-                textAnchor="middle"
-                dominantBaseline="middle"
-              >
-                {s.value}
-              </text>
-              <text
-                x={s.valueX}
-                y={s.valueY + 12}
-                fill="#ffffff"
-                fontSize={11}
-                fontWeight={500}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                opacity={0.85}
-              >
-                {s.percent}%
-              </text>
-              <polyline
-                points={`${s.lineStartX},${s.lineStartY} ${s.lineEndX},${s.lineEndY}`}
-                fill="none"
-                stroke="#93c5fd"
-                strokeWidth={1.2}
-              />
-              <circle cx={s.lineStartX} cy={s.lineStartY} r={2.5} fill="#93c5fd" />
-              <text
-                x={s.labelX}
-                y={startY}
-                fill="#ffffff"
-                fontSize={14}
-                fontWeight={600}
-                textAnchor={s.labelAnchor}
-              >
-                {s.words.map((w, wi) => (
-                  <tspan key={wi} x={s.labelX} dy={wi === 0 ? 0 : lineHeight}>
-                    {w}
-                  </tspan>
-                ))}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+    <div className="w-full h-[290px] bg-transparent">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <defs>
+            <filter id="whiteSectorGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#FFFFFF" floodOpacity="0.7" />
+            </filter>
+          </defs>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            innerRadius={44}
+            outerRadius={104}
+            paddingAngle={4}
+            cornerRadius={4}
+            labelLine={false}
+            label={renderLabel}
+            stroke="#FFFFFF"
+            strokeWidth={2}
+            style={{ filter: "url(#whiteSectorGlow)" }}
+          >
+            {data.map((_, idx) => (
+              <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
+            ))}
+          </Pie>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            innerRadius={48}
+            outerRadius={100}
+            paddingAngle={4}
+            cornerRadius={3}
+            fill="none"
+            stroke="rgba(255,255,255,0.75)"
+            strokeWidth={1}
+            isAnimationActive={false}
+          />
+          <Tooltip
+            formatter={(value: any, name: any) => {
+              const num = Number(value) || 0;
+              const pct = total > 0 ? Math.round((num / total) * 100) : 0;
+              return [`${pct}%`, name];
+            }}
+            contentStyle={{
+              backgroundColor: "rgba(19, 21, 30, 0.95)",
+              borderColor: "rgba(255, 255, 255, 0.55)",
+              borderRadius: "12px",
+              color: "#F2F4F8",
+              boxShadow: "0 0 18px rgba(255,255,255,0.2)",
+            }}
+            itemStyle={{ color: "#FFFFFF", fontWeight: 600 }}
+          />
+        </PieChart>
+      </ResponsiveContainer>
     </div>
   );
 }
