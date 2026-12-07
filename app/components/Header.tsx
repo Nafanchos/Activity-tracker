@@ -149,14 +149,7 @@ export default function Header({
           >
             Выйти
           </button>
-          {isAdmin && (
-            <Link
-              href="/admin/dashboard"
-              className="border border-[#7700FF]/60 bg-[#7700FF]/15 hover:bg-[#7700FF] text-[#E9D8FD] hover:text-white px-4 py-1.5 rounded-lg text-sm font-medium shadow-[0_0_16px_rgba(119,0,255,0.25)] hover:shadow-[0_0_20px_rgba(119,0,255,0.5)] transition-all whitespace-nowrap"
-            >
-              Дашборд
-            </Link>
-          )}
+          
           {isAdmin && (
             <Link
               href="/admin/dashboard"
