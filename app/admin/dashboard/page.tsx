@@ -14,7 +14,7 @@ const ActivityBarChart = dynamic(() => import("@/app/components/Charts").then(m 
 type ListItem = { name: string; count: number };
 type ChartItem = { name: string; value: number };
 type NonProjectTask = { name: string; note: string; count: number };
-type TaskWithProjects = { name: string; count: number; projects: ListItem[] };
+type TaskWithProjects = { name: string; count: number; notes?: string[]; projects: ListItem[] };
 type ProjectWithTasks = { name: string; tasks: ListItem[] };
 
 type Employee = {
@@ -103,15 +103,18 @@ function CompactRankedList({
   title,
   items,
   initialLimit = 8,
+  expandableNotes = false,
 }: {
   title: string;
-  items: { name: string; count: number }[];
+  items: { name: string; count: number; notes?: string[] }[];
   initialLimit?: number;
+  expandableNotes?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
   const visible = expanded ? items : items.slice(0, initialLimit);
   return (
-    <div className="h-full bg-[#161822]/85 border border-[#272B3B] rounded-2xl p-3.5 flex flex-col justify-between">
+    <div className="bg-[#161822]/85 border border-[#272B3B] rounded-2xl p-3.5 flex flex-col justify-start">
       <div className="flex items-center justify-between border-b border-[#272B3B] pb-2 mb-2.5">
         <h4 className="font-semibold text-[#F2F4F8] text-xs sm:text-sm uppercase tracking-wider">
           {title} <span className="text-[#9D89FF] font-normal">({items.length})</span>
@@ -121,12 +124,42 @@ function CompactRankedList({
         <p className="text-xs text-[#6F7891]">Нет данных</p>
       ) : (
         <ul className="space-y-1.5 text-xs">
-          {visible.map((item, i) => (
-            <li key={i} className="flex items-start justify-between gap-2.5 px-2 py-1 rounded-lg bg-[#10121B]/80 hover:bg-[#1A1D2B] transition-colors">
-              <span className="text-[#E2E8F0] break-words min-w-0 leading-snug">{item.name}</span>
-              <span className="font-bold text-[#C4B5FD] shrink-0">{item.count}</span>
-            </li>
-          ))}
+          {visible.map((item, i) => {
+            const hasNotes = expandableNotes && item.notes && item.notes.length > 0;
+            const isNoteOpen = !!openNotes[item.name];
+            return (
+              <li
+                key={i}
+                onClick={() => {
+                  if (expandableNotes) {
+                    setOpenNotes((prev) => ({ ...prev, [item.name]: !prev[item.name] }));
+                  }
+                }}
+                className={`px-2 py-1.5 rounded-lg bg-[#10121B]/80 hover:bg-[#1A1D2B] transition-colors ${expandableNotes ? "cursor-pointer" : ""}`}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <span className="text-[#E2E8F0] break-words min-w-0 leading-snug">
+                    {item.name}
+                    {hasNotes && <span className="ml-1.5 text-[10px] text-[#9D89FF]">{isNoteOpen ? "▲" : "▼"}</span>}
+                  </span>
+                  <span className="font-bold text-[#C4B5FD] shrink-0">{item.count}</span>
+                </div>
+                {expandableNotes && isNoteOpen && (
+                  <div className="mt-1.5 pl-2.5 border-l-2 border-[#7700FF]/70 space-y-1">
+                    {item.notes && item.notes.length > 0 ? (
+                      item.notes.map((n, ni) => (
+                        <div key={ni} className="text-[#8A93A8] italic break-words leading-snug">
+                          {n}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-[#6F7891] italic">Примечание не указано</div>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {items.length > initialLimit && (
@@ -153,6 +186,7 @@ export default function DashboardPage() {
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
   const [expandedTask, setExpandedTask] = useState<string | null>(null);
   const [expandedProject, setExpandedProject] = useState<string | null>(null);
+  const [nonProjExpanded, setNonProjExpanded] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -305,7 +339,7 @@ export default function DashboardPage() {
           <div className="flex justify-center">
             <button
               onClick={() => setSelectedEmployeeId(null)}
-              className={`w-full sm:w-auto sm:max-w-[700px] lg:max-w-[880px] px-4 sm:px-6 py-2.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 transition-all duration-300 ${!isEmployeeView ? "bg-[#1D1B2E]/95 border-double border-4 border-white shadow-[0_0_28px_rgba(255,255,255,0.42),0_0_36px_rgba(119,0,255,0.45)]" : "bg-[#161822]/90 border border-[#2E3446] hover:border-white/60 opacity-85 hover:opacity-100"}`}
+              className={`w-full sm:w-auto sm:max-w-[700px] lg:max-w-[880px] px-4 sm:px-6 py-2.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 transition-all duration-300 ${!isEmployeeView ? "bg-[#231938]/95 border-double border-4 border-[#A855F7] shadow-[0_0_28px_rgba(154,64,255,0.65),inset_0_0_16px_rgba(119,0,255,0.25)]" : "bg-[#161822]/90 border border-[#2E3446] hover:border-white/60 opacity-85 hover:opacity-100"}`}
             >
               <h1 className="text-xs sm:text-sm lg:text-base font-bold text-white leading-tight text-center sm:text-left uppercase tracking-wider">
                 Отдел разработки технической документации
@@ -337,16 +371,16 @@ export default function DashboardPage() {
         ) : !data ? (
           <div className="text-center text-red-400 mt-10 font-medium">Ошибка загрузки</div>
         ) : (
-          <div className="flex flex-col lg:flex-row items-stretch gap-5">
+          <div className="flex flex-col lg:flex-row items-start gap-5">
             <div className="w-full lg:w-[360px] xl:w-[390px] shrink-0 order-2 lg:order-1">
-              <div className="h-full flex flex-col justify-between gap-2">
+              <div className="flex flex-col justify-start gap-2.5">
                 {data.employees.map(emp => {
                   const isSelected = selectedEmployeeId === emp.id;
                   return (
                     <button
                       key={emp.id}
-                      onClick={() => setSelectedEmployeeId(isSelected ? null : emp.id)}
-                      className={`w-full text-left rounded-xl border px-3 py-2 transition-all duration-300 ${isSelected ? "bg-[#1D1B2E]/95 border-double border-4 border-white shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_30px_rgba(255,255,255,0.45)] -translate-y-0.5" : "bg-[#161822]/90 border-double border-4 border-white/75 hover:border-white hover:bg-[#1A1D2B]/95 shadow-[0_10px_26px_rgba(0,0,0,0.5),0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.55),0_0_28px_rgba(255,255,255,0.38)] hover:-translate-y-0.5"}`}
+                      onClick={() => { setSelectedEmployeeId(isSelected ? null : emp.id); setNonProjExpanded(false); }}
+                      className={`w-full text-left rounded-xl border px-3 py-2 transition-all duration-300 ${isSelected ? "bg-[#231938]/95 border-double border-4 border-[#A855F7] shadow-[0_0_26px_rgba(154,64,255,0.65),inset_0_0_14px_rgba(119,0,255,0.25)]" : "bg-[#161822]/90 border-double border-4 border-white/75 hover:border-white hover:bg-[#1A1D2B]/95 shadow-[0_10px_26px_rgba(0,0,0,0.5),0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.55),0_0_28px_rgba(255,255,255,0.38)] hover:-translate-y-0.5"}`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#272B3B]">
                         <h3 className="font-bold text-[#F2F4F8] text-xs sm:text-sm truncate" title={emp.name}>{emp.name}</h3>
@@ -441,7 +475,7 @@ export default function DashboardPage() {
                             <p className="text-xs text-[#6F7891]">Нет внепроектных задач</p>
                           ) : (
                             <ul className="space-y-1.5 text-xs">
-                              {selectedEmployee.nonProjectTasks.map((t, i) => (
+                              {(nonProjExpanded ? selectedEmployee.nonProjectTasks : selectedEmployee.nonProjectTasks.slice(0, 5)).map((t, i) => (
                                 <li key={i} className="bg-[#10121B]/80 px-2.5 py-1.5 rounded-lg flex justify-between items-start gap-2">
                                   <div className="min-w-0">
                                     <div className="text-[#E2E8F0] break-words">{t.name}</div>
@@ -452,11 +486,20 @@ export default function DashboardPage() {
                               ))}
                             </ul>
                           )}
+                          {selectedEmployee.nonProjectTasks.length > 5 && (
+                            <button
+                              type="button"
+                              onClick={() => setNonProjExpanded(!nonProjExpanded)}
+                              className="mt-2.5 text-xs text-[#A78BFA] hover:text-white font-medium border border-[#7700FF]/40 bg-[#7700FF]/10 hover:bg-[#7700FF]/25 px-3 py-1 rounded-lg transition-all"
+                            >
+                              {nonProjExpanded ? "Свернуть" : `Развернуть (${selectedEmployee.nonProjectTasks.length})`}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0 w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch pt-1">
+                    <div className="flex-1 min-w-0 w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start pt-1">
                       <CompactRankedList
                         title="Проекты"
                         items={(isEmployeeView ? selectedEmployee.allProjects : data.departmentProjects)
@@ -466,9 +509,10 @@ export default function DashboardPage() {
                       />
                       <CompactRankedList
                         title="Задачи"
+                        expandableNotes
                         items={(isEmployeeView ? selectedEmployee.allTasks : data.departmentTasks)
                           .filter((t) => t.count > 0)
-                          .map((t) => ({ name: t.name, count: t.count }))
+                          .map((t) => ({ name: t.name, count: t.count, notes: t.notes }))
                           .sort((a, b) => b.count - a.count)}
                       />
                     </div>
