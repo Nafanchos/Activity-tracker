@@ -58,46 +58,7 @@ type DashboardData = {
   utilizationProject?: ChartItem[];
 };
 
-const CIRCUIT_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%239A40FF' stroke-width='1' opacity='0.22'%3E%3Cpath d='M20 30h35v30h35'/%3E%3Cpath d='M140 30h40'/%3E%3Cpath d='M20 100h45v35'/%3E%3Cpath d='M110 100h65v30'/%3E%3Cpath d='M95 25v25'/%3E%3Cpath d='M65 135v40'/%3E%3Cpath d='M135 170v-35'/%3E%3Ccircle cx='90' cy='60' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='65' cy='100' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='135' cy='100' r='2.5' fill='%239A40FF'/%3E%3Crect x='155' y='22' width='14' height='18' rx='2'/%3E%3Cpath d='M158 27h8M158 31h8M158 35h5'/%3E%3Crect x='22' y='155' width='14' height='18' rx='2'/%3E%3Cpath d='M25 160h8M25 164h8M25 168h5'/%3E%3C/g%3E%3C/svg%3E")`;
-
-function ExpandableSection({
-  title,
-  count,
-  items,
-  renderItem,
-}: {
-  title: string;
-  count: number;
-  items: any[];
-  renderItem: (item: any, i: number) => React.ReactNode;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const visible = expanded ? items : items.slice(0, 5);
-  return (
-    <div className="bg-[#1A1D2B] border border-[#2C3144] rounded-xl p-3.5">
-      <h3 className="font-semibold text-[#F2F4F8] mb-2 border-b border-[#272B3B] pb-1.5 text-sm">
-        {title} {count > 0 && <span className="text-[#9D89FF] font-normal">({count})</span>}
-      </h3>
-      {items.length === 0 ? (
-        <p className="text-xs text-[#6F7891]">Нет</p>
-      ) : (
-        <ul className="space-y-1.5 text-xs text-[#CBD5E1]">
-          {visible.map((item, i) => (
-            <li key={i} className="break-words">{renderItem(item, i)}</li>
-          ))}
-        </ul>
-      )}
-      {items.length > 5 && (
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="mt-2.5 text-xs text-[#A78BFA] hover:text-white font-medium"
-        >
-          {expanded ? "Свернуть" : `Показать все (${items.length})`}
-        </button>
-      )}
-    </div>
-  );
-}
+const CIRCUIT_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://w3.org width='280' height='280' viewBox='0 0 280 280'%3E%3Cg fill='%239A40FF' font-family='monospace' font-size='10' opacity='0.18'%3E%3Ctext x='16' y='26'%3E01001101 10110%3C/text%3E%3Ctext x='148' y='54'%3E11010010 01101%3C/text%3E%3Ctext x='28' y='112'%3E00110101 10011%3C/text%3E%3Ctext x='162' y='168'%3E10101100 01010%3C/text%3E%3Ctext x='20' y='232'%3E01110010 11001%3C/text%3E%3Ctext x='138' y='258'%3E10011011 00110%3C/text%3E%3C/g%3E%3Cg fill='none' stroke='%239A40FF' stroke-width='1' opacity='0.18'%3E%3Crect x='195' y='82' width='26' height='34' rx='3'/%3E%3Cpath d='M201 92h14M201 98h14M201 104h9'/%3E%3Crect x='44' y='150' width='26' height='34' rx='3'/%3E%3Cpath d='M50 160h14M50 166h14M50 172h9'/%3E%3Cpath d='M70 167h35v-25h45' stroke-dasharray='3 3'/%3E%3Cpath d='M115 30v42h40' stroke-dasharray='2 4'/%3E%3Ccircle cx='150' cy='142' r='2.5' fill='%239A40FF'/%3E%3Ccircle cx='155' cy='72' r='2.5' fill='%239A40FF'/%3E%3C/g%3E%3C/svg%3E")`;
 
 function CompactRankedList({
   title,
@@ -305,7 +266,7 @@ export default function DashboardPage() {
       className="relative min-h-screen w-full overflow-hidden bg-[#0D0E14] text-[#F2F4F8]"
       style={{
         backgroundImage: `${CIRCUIT_BG}, radial-gradient(circle at 20% 20%, rgba(119, 0, 255, 0.16) 0%, transparent 45%), radial-gradient(circle at 80% 75%, rgba(99, 102, 241, 0.14) 0%, transparent 50%), linear-gradient(180deg, #0D0E14 0%, #11131D 100%)`,
-        backgroundSize: "200px 200px, 100% 100%, 100% 100%, 100% 100%",
+        backgroundSize: "280px 280px, 100% 100%, 100% 100%, 100% 100%",
         backgroundAttachment: "fixed",
       }}
     >
@@ -317,7 +278,7 @@ export default function DashboardPage() {
           minWidth: "1500px",
           minHeight: "1500px",
           backgroundImage: `${CIRCUIT_BG}, radial-gradient(circle at 50% 45%, rgba(119, 0, 255, 0.12) 0%, rgba(30, 27, 75, 0.08) 45%, transparent 72%)`,
-          backgroundSize: "200px 200px, 100% 100%",
+          backgroundSize: "280px 280px, 100% 100%",
           boxShadow: "inset 0 0 180px rgba(119,0,255,0.12)",
           border: "1px solid rgba(154,64,255,0.12)",
         }}
@@ -499,7 +460,7 @@ export default function DashboardPage() {
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0 w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start pt-1">
+                    <div className="flex-1 min-w-0 w-full grid grid-cols-1 md:grid-cols-3 gap-4 items-start pt-1">
                       <CompactRankedList
                         title="Проекты"
                         items={(isEmployeeView ? selectedEmployee.allProjects : data.departmentProjects)
@@ -513,6 +474,13 @@ export default function DashboardPage() {
                         items={(isEmployeeView ? selectedEmployee.allTasks : data.departmentTasks)
                           .filter((t) => t.count > 0)
                           .map((t) => ({ name: t.name, count: t.count, notes: t.notes }))
+                          .sort((a, b) => b.count - a.count)}
+                      />
+                      <CompactRankedList
+                        title="Документы"
+                        items={(isEmployeeView ? selectedEmployee.docTypeStats : data.departmentCharts.docTypes)
+                          .filter((d) => d.value > 0)
+                          .map((d) => ({ name: d.name, count: d.value }))
                           .sort((a, b) => b.count - a.count)}
                       />
                     </div>
