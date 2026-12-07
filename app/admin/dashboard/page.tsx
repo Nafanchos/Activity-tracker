@@ -350,49 +350,54 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="border-t border-[#272B3B]/50 pt-5 bg-transparent">
+                  <h3 className="text-[#F2F4F8] font-semibold mb-4 text-base sm:text-lg flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                    Утилизация
+                  </h3>
                   {isEmployeeView ? (
-                    <div>
-                      <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                        Утилизация
-                      </h3>
+                    <div className="max-w-[360px]">
                       {(selectedEmployee?.utilization || []).length > 0 ? (
                         <UtilizationChart data={selectedEmployee!.utilization} />
                       ) : (
-                        <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
+                        <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
                       )}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 bg-transparent">
-                      <div className="bg-transparent">
-                        <h3 className="text-[#F2F4F8] font-semibold mb-2 text-sm sm:text-base text-center">
-                          Утилизация (общая)
-                        </h3>
-                        {utilizationData.length > 0 ? (
-                          <UtilizationChart data={utilizationData} />
-                        ) : (
-                          <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
-                        )}
+                    <div className="w-full max-w-[780px] bg-transparent space-y-2">
+                      <div className="flex justify-center">
+                        <div className="w-full max-w-[360px] bg-transparent">
+                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">
+                            Общая
+                          </div>
+                          {utilizationData.length > 0 ? (
+                            <UtilizationChart data={utilizationData} />
+                          ) : (
+                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
+                          )}
+                        </div>
                       </div>
-                      <div className="bg-transparent">
-                        <h3 className="text-[#F2F4F8] font-semibold mb-2 text-sm sm:text-base text-center">
-                          Утилизация административной деятельности
-                        </h3>
-                        {utilizationAdminData.length > 0 ? (
-                          <UtilizationChart data={utilizationAdminData} />
-                        ) : (
-                          <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
-                        )}
-                      </div>
-                      <div className="bg-transparent">
-                        <h3 className="text-[#F2F4F8] font-semibold mb-2 text-sm sm:text-base text-center">
-                          Утилизация проектной деятельности
-                        </h3>
-                        {utilizationProjectData.length > 0 ? (
-                          <UtilizationChart data={utilizationProjectData} />
-                        ) : (
-                          <p className="text-[#6F7891] text-sm py-8 text-center">Нет данных</p>
-                        )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                        <div className="bg-transparent">
+                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">
+                            Административная деятельность
+                          </div>
+                          {utilizationAdminData.length > 0 ? (
+                            <UtilizationChart data={utilizationAdminData} />
+                          ) : (
+                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
+                          )}
+                        </div>
+                        <div className="bg-transparent">
+                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">
+                            Проектная деятельность
+                          </div>
+                          {utilizationProjectData.length > 0 ? (
+                            <UtilizationChart data={utilizationProjectData} />
+                          ) : (
+                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}

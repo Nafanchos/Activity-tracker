@@ -259,23 +259,58 @@ export function WeeklyActivityChart({
 // ===== Утилизация: SVG-бублик с % и выравниванием влево =====
 export function UtilizationChart({ data }: { data: { name: string; value: number }[] }) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
-  if (total === 0) return <p className="text-[#6F7891] text-sm text-center py-8">Нет данных</p>;
+  if (total === 0) return <p className="text-[#6F7891] text-sm text-center py-6">Нет данных</p>;
 
-  const renderLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, name }: any) => {
+  const renderInnerPercent = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
     const pct = Math.round((percent || 0) * 100);
     if (pct < 4) return null;
     const RADIAN = Math.PI / 180;
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.52;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
     const x = cx + radius * Math.cos(-midAngle * RADIAN);
     const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+    return (
+      <text
+        x={x}
+        y={y + 4}
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontSize={12}
+        fontWeight={700}
+        style={{ textShadow: "0 0 8px rgba(0,0,0,0.95)" }}
+      >
+        {pct}%
+      </text>
+    );
+  };
+
+  const renderCallout = ({ cx, cy, midAngle, outerRadius, percent, name }: any) => {
+    const pct = Math.round((percent || 0) * 100);
+    if (pct < 2) return null;
+    const RADIAN = Math.PI / 180;
+    const sin = Math.sin(-midAngle * RADIAN);
+    const cos = Math.cos(-midAngle * RADIAN);
+    const sx = cx + (outerRadius + 2) * cos;
+    const sy = cy + (outerRadius + 2) * sin;
+    const mx = cx + (outerRadius + 15) * cos;
+    const my = cy + (outerRadius + 15) * sin;
+    const ex = mx + (cos >= 0 ? 14 : -14);
+    const ey = my;
+    const textAnchor = cos >= 0 ? "start" : "end";
     const shortName = String(name || "").split(" ")[0];
 
     return (
       <g>
-        <text x={x} y={y - 3} textAnchor="middle" fill="#FFFFFF" fontSize={13} fontWeight={700} style={{ textShadow: "0 0 8px rgba(0,0,0,0.85)" }}>
-          {pct}%
-        </text>
-        <text x={x} y={y + 11} textAnchor="middle" fill="#E2E8F0" fontSize={10} fontWeight={500} style={{ textShadow: "0 0 6px rgba(0,0,0,0.9)" }}>
+        <path d={`M${sx},${sy}L${mx},${my}L${ex},${ey}`} stroke="rgba(255,255,255,0.65)" strokeWidth={1} fill="none" />
+        <circle cx={sx} cy={sy} r={2} fill="#FFFFFF" />
+        <text
+          x={ex + (cos >= 0 ? 4 : -4)}
+          y={ey + 3.5}
+          textAnchor={textAnchor}
+          fill="#E2E8F0"
+          fontSize={11}
+          fontWeight={500}
+        >
           {shortName}
         </text>
       </g>
@@ -283,12 +318,12 @@ export function UtilizationChart({ data }: { data: { name: string; value: number
   };
 
   return (
-    <div className="w-full h-[290px] bg-transparent">
+    <div className="w-full h-[250px] bg-transparent">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <defs>
             <filter id="whiteSectorGlow" x="-25%" y="-25%" width="150%" height="150%">
-              <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#FFFFFF" floodOpacity="0.7" />
+              <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#FFFFFF" floodOpacity="0.65" />
             </filter>
           </defs>
           <Pie
@@ -297,18 +332,21 @@ export function UtilizationChart({ data }: { data: { name: string; value: number
             nameKey="name"
             cx="50%"
             cy="50%"
-            innerRadius={44}
-            outerRadius={104}
-            paddingAngle={4}
-            cornerRadius={4}
+            innerRadius={36}
+            outerRadius={78}
+            paddingAngle={5}
+            cornerRadius={3}
             labelLine={false}
-            label={renderLabel}
+            label={renderInnerPercent}
             stroke="#FFFFFF"
-            strokeWidth={2}
+            strokeWidth={1.75}
             style={{ filter: "url(#whiteSectorGlow)" }}
           >
             {data.map((_, idx) => (
-              <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
+              <Cell
+                key={idx}
+                fill={idx % 2 === 0 ? "rgba(255, 255, 255, 0.06)" : "rgba(154, 64, 255, 0.09)"}
+              />
             ))}
           </Pie>
           <Pie
@@ -317,13 +355,15 @@ export function UtilizationChart({ data }: { data: { name: string; value: number
             nameKey="name"
             cx="50%"
             cy="50%"
-            innerRadius={48}
-            outerRadius={100}
-            paddingAngle={4}
-            cornerRadius={3}
+            innerRadius={40}
+            outerRadius={74}
+            paddingAngle={5}
+            cornerRadius={2}
             fill="none"
-            stroke="rgba(255,255,255,0.75)"
+            stroke="rgba(255,255,255,0.7)"
             strokeWidth={1}
+            labelLine={false}
+            label={renderCallout}
             isAnimationActive={false}
           />
           <Tooltip
@@ -334,10 +374,10 @@ export function UtilizationChart({ data }: { data: { name: string; value: number
             }}
             contentStyle={{
               backgroundColor: "rgba(19, 21, 30, 0.95)",
-              borderColor: "rgba(255, 255, 255, 0.55)",
+              borderColor: "rgba(255, 255, 255, 0.5)",
               borderRadius: "12px",
               color: "#F2F4F8",
-              boxShadow: "0 0 18px rgba(255,255,255,0.2)",
+              boxShadow: "0 0 18px rgba(255,255,255,0.18)",
             }}
             itemStyle={{ color: "#FFFFFF", fontWeight: 600 }}
           />
