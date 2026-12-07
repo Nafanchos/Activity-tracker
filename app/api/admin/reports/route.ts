@@ -14,16 +14,43 @@ export async function GET(req: Request) {
   const week = parseInt(searchParams.get("week") || "1");
 
   try {
-    const reports = await prisma.weekReport.findMany({
-      where: { tenantId: session.user.tenantId, year, weekNumber: week },
-      include: {
-        user: { select: { name: true, email: true } },
-        tasks: true,
-      },
-    });
+    const [reports, employees] = await Promise.all([
+      prisma.weekReport.findMany({
+        where: {
+          tenantId: session.user.tenantId,
+          year,
+          weekNumber: week,
+          status: { not: "DRAFT" },
+          tasks: { some: {} },
+        },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          tasks: { orderBy: { createdAt: "asc" } },
+        },
+        orderBy: { user: { name: "asc" } },
+      }),
+      prisma.user.findMany({
+        where: {
+          tenantId: session.user.tenantId,
+          role: { in: ["USER", "HEAD"] },
+        },
+        select: { id: true, name: true, email: true },
+        orderBy: { name: "asc" },
+      }),
+    ]);
 
-    return NextResponse.json({ reports });
+    const submittedUserIds = new Set(reports.map((r) => r.userId));
+    const submissionStatus = employees
+      .map((emp) => ({
+        id: emp.id,
+        name: emp.name || emp.email,
+        submitted: submittedUserIds.has(emp.id),
+      }))
+      .sort((a, b) => Number(a.submitted) - Number(b.submitted));
+
+    return NextResponse.json({ reports, submissionStatus });
   } catch (error) {
+    console.error(error);
     return NextResponse.json({ error: "Ошибка сервера" }, { status: 500 });
   }
 }
