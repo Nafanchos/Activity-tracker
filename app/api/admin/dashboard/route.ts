@@ -52,7 +52,7 @@ export async function GET(req: Request) {
     const deptProjectToTasks: Record<string, Record<string, number>> = {};
     const deptNonProjectTasksMap: Record<string, { name: string; note: string; count: number }> = {};
 
-    const weeklyActivityMap: Record<string, { year: number; week: number; counts: Record<string, number> }> = {};
+    const weeklyActivityMap: Record<string, { year: number; week: number; counts: Record<string, number>; userTypes: Record<string, Record<string, number>>; deptTypes: Record<string, number> }> = {};
     const employeeNamesMap: Record<string, string> = {};
 
     let utilAdmin = 0;
@@ -87,7 +87,7 @@ export async function GET(req: Request) {
 
       const weekKey = `${report.year}-${report.weekNumber}`;
       if (!weeklyActivityMap[weekKey]) {
-        weeklyActivityMap[weekKey] = { year: report.year, week: report.weekNumber, counts: {} };
+        weeklyActivityMap[weekKey] = { year: report.year, week: report.weekNumber, counts: {}, userTypes: {}, deptTypes: {} };
       }
 
       report.tasks.forEach((task) => {
@@ -172,8 +172,10 @@ export async function GET(req: Request) {
             deptNonProjectTasksMap[npKey].count++;
           }
 
-          weeklyActivityMap[weekKey].counts[userKey] =
-            (weeklyActivityMap[weekKey].counts[userKey] || 0) + 1;
+          weeklyActivityMap[weekKey].counts[userKey] = (weeklyActivityMap[weekKey].counts[userKey] || 0) + 1;
+          if (!weeklyActivityMap[weekKey].userTypes[userKey]) weeklyActivityMap[weekKey].userTypes[userKey] = {};
+          weeklyActivityMap[weekKey].userTypes[userKey][taskName] = (weeklyActivityMap[weekKey].userTypes[userKey][taskName] || 0) + 1;
+          weeklyActivityMap[weekKey].deptTypes[taskName] = (weeklyActivityMap[weekKey].deptTypes[taskName] || 0) + 1;
 
           if (isAdminActivity) {
             utilAdmin++;
@@ -319,6 +321,8 @@ export async function GET(req: Request) {
           year: w.year,
           week: w.week,
           ...w.counts,
+          _userTypes: w.userTypes,
+          _deptTypes: w.deptTypes,
         };
       }),
       employees: Object.keys(employeeNamesMap).map(id => ({ id, name: employeeNamesMap[id] })),

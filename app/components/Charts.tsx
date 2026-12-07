@@ -150,27 +150,30 @@ export function ActivityBarChart({
             allowDecimals={false}
           />
           <Tooltip
-            cursor={{ fill: "rgba(34,211,238,0.1)" }}
-            content={
-              tooltipRenderer
-                ? ({ active, payload }) => {
-                    if (!active || !payload?.[0]) return null;
-                    return <>{tooltipRenderer(payload[0].payload as ActivityItem)}</>;
-                  }
-                : undefined
-            }
-            contentStyle={
-              !tooltipRenderer
-                ? {
-                    backgroundColor: "rgba(15,23,42,0.95)",
-                    border: "1px solid rgba(96,165,250,0.5)",
-                    borderRadius: 8,
-                    fontSize: 12,
-                    color: "#fff",
-                  }
-                : undefined
-            }
-            labelStyle={!tooltipRenderer ? { color: "#93c5fd", fontWeight: 600 } : undefined}
+            cursor={{ fill: "rgba(119,0,255,0.12)" }}
+            content={({ active, payload }) => {
+              if (!active || !payload?.[0]) return null;
+              const item = payload[0].payload as ActivityItem;
+              if (tooltipRenderer) return <>{tooltipRenderer(item)}</>;
+              const types: { name: string; count: number }[] = item.meta?.types || [];
+              return (
+                <div className="bg-[#13151E]/95 border border-[#7700FF]/60 rounded-xl p-3 text-xs text-[#F2F4F8] shadow-[0_8px_24px_rgba(0,0,0,0.65)] max-w-xs">
+                  <div className="font-bold text-[#C4B5FD] mb-1.5">{item.label}</div>
+                  {types.length > 0 ? (
+                    <div className="space-y-1">
+                      {types.map((t) => (
+                        <div key={t.name} className="flex justify-between items-start gap-3">
+                          <span className="text-[#E2E8F0] break-words">{t.name}</span>
+                          <span className="font-bold text-emerald-300 shrink-0">{t.count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div>Задач: <strong className="text-white">{item.value}</strong></div>
+                  )}
+                </div>
+              );
+            }}
           />
           <Bar
             dataKey="value"
@@ -215,7 +218,7 @@ export function WeeklyActivityChart({
     let total = 0;
     const breakdown: { name: string; count: number }[] = [];
     for (const k of Object.keys(d)) {
-      if (!["key", "label", "year", "week"].includes(k)) {
+      if (!["key", "label", "year", "week", "_userTypes", "_deptTypes"].includes(k)) {
         const c = (d[k] as number) || 0;
         total += c;
         const empName = employees.find((e) => e.id === k)?.name;
@@ -227,7 +230,7 @@ export function WeeklyActivityChart({
       label: d.label,
       value: total,
       key: d.key,
-      meta: { breakdown },
+      meta: { breakdown, types: Object.entries(d._deptTypes || {}).map(([name, count]) => ({ name, count: count as number })).sort((a, b) => b.count - a.count) },
     };
   });
 

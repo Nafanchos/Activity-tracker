@@ -99,6 +99,49 @@ function ExpandableSection({
   );
 }
 
+function CompactRankedList({
+  title,
+  items,
+  initialLimit = 8,
+}: {
+  title: string;
+  items: { name: string; count: number }[];
+  initialLimit?: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? items : items.slice(0, initialLimit);
+  return (
+    <div className="bg-[#161822]/85 border border-[#272B3B] rounded-2xl p-3.5 flex flex-col">
+      <div className="flex items-center justify-between border-b border-[#272B3B] pb-2 mb-2.5">
+        <h4 className="font-semibold text-[#F2F4F8] text-xs sm:text-sm uppercase tracking-wider">
+          {title} <span className="text-[#9D89FF] font-normal">({items.length})</span>
+        </h4>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-xs text-[#6F7891]">Нет данных</p>
+      ) : (
+        <ul className="space-y-1.5 text-xs">
+          {visible.map((item, i) => (
+            <li key={i} className="flex items-start justify-between gap-2.5 px-2 py-1 rounded-lg bg-[#10121B]/80 hover:bg-[#1A1D2B] transition-colors">
+              <span className="text-[#E2E8F0] break-words min-w-0 leading-snug">{item.name}</span>
+              <span className="font-bold text-[#C4B5FD] shrink-0">{item.count}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {items.length > initialLimit && (
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          className="mt-2.5 self-start text-xs text-[#A78BFA] hover:text-white font-medium border border-[#7700FF]/40 bg-[#7700FF]/10 hover:bg-[#7700FF]/25 px-3 py-1 rounded-lg transition-all"
+        >
+          {expanded ? "Свернуть" : `Развернуть (${items.length})`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [mounted, setMounted] = useState(false);
   const [year, setYear] = useState<string>("2026");
@@ -189,6 +232,7 @@ export default function DashboardPage() {
   const departmentWeekBars = (data?.employees || []).map(e => ({
     label: e.name,
     value: e.totalTasks,
+    meta: { types: e.allTasks.map(t => ({ name: t.name, count: t.count })) },
   }));
 
   let employeeActivityBars: { label: string; value: number; key?: string; average?: number }[] = [];
@@ -196,13 +240,15 @@ export default function DashboardPage() {
     employeeActivityBars = weeklyWeeks.map((w) => {
       let total = 0;
       for (const k of Object.keys(w)) {
-        if (!["key", "label", "year", "week"].includes(k)) total += (w[k] as number) || 0;
+        if (!["key", "label", "year", "week", "_userTypes", "_deptTypes"].includes(k)) total += (w[k] as number) || 0;
       }
       const avg = weeklyEmployees.length > 0 ? total / weeklyEmployees.length : 0;
+      const uTypes = w._userTypes?.[selectedEmployee.id] || {};
       return {
         label: w.label,
         value: (w[selectedEmployee.id] as number) || 0,
         average: avg,
+        meta: { types: Object.entries(uTypes).map(([name, count]) => ({ name, count: count as number })).sort((a, b) => b.count - a.count) },
       };
     });
   }
@@ -211,6 +257,7 @@ export default function DashboardPage() {
     ? selectedEmployee.allProjects.map(p => ({
         label: p.name,
         value: p.tasks.reduce((s, t) => s + t.count, 0),
+        meta: { types: p.tasks },
       }))
     : [];
 
@@ -292,31 +339,31 @@ export default function DashboardPage() {
         ) : (
           <div className="flex flex-col lg:flex-row items-stretch gap-5">
             <div className="w-full lg:w-[360px] xl:w-[390px] shrink-0 order-2 lg:order-1">
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
                 {data.employees.map(emp => {
                   const isSelected = selectedEmployeeId === emp.id;
                   return (
                     <button
                       key={emp.id}
                       onClick={() => setSelectedEmployeeId(isSelected ? null : emp.id)}
-                      className={`w-full text-left rounded-2xl border p-4 transition-all duration-300 ${isSelected ? "bg-[#1D1B2E]/95 border-double border-4 border-white shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_30px_rgba(255,255,255,0.45)] -translate-y-0.5" : "bg-[#161822]/90 border-double border-4 border-white/75 hover:border-white hover:bg-[#1A1D2B]/95 shadow-[0_10px_26px_rgba(0,0,0,0.5),0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.55),0_0_28px_rgba(255,255,255,0.38)] hover:-translate-y-0.5"}`}
+                      className={`w-full text-left rounded-xl border px-3 py-2 transition-all duration-300 ${isSelected ? "bg-[#1D1B2E]/95 border-double border-4 border-white shadow-[0_12px_32px_rgba(0,0,0,0.55),0_0_30px_rgba(255,255,255,0.45)] -translate-y-0.5" : "bg-[#161822]/90 border-double border-4 border-white/75 hover:border-white hover:bg-[#1A1D2B]/95 shadow-[0_10px_26px_rgba(0,0,0,0.5),0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_14px_32px_rgba(0,0,0,0.55),0_0_28px_rgba(255,255,255,0.38)] hover:-translate-y-0.5"}`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-[#272B3B]">
-                        <h3 className="font-bold text-[#F2F4F8] text-sm sm:text-base truncate" title={emp.name}>{emp.name}</h3>
+                      <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#272B3B]">
+                        <h3 className="font-bold text-[#F2F4F8] text-xs sm:text-sm truncate" title={emp.name}>{emp.name}</h3>
                         <span className="text-[11px] text-[#9D89FF] shrink-0">Подробнее →</span>
                       </div>
                       <div className="grid grid-cols-3 gap-2.5">
-                        <div className="bg-[#10121B] border border-[#272B3B] rounded-xl p-2.5 flex flex-col items-center justify-center text-center">
-                          <span className="text-xl sm:text-2xl font-bold text-[#C4B5FD] leading-none">{emp.allProjects.length}</span>
-                          <span className="text-[10px] uppercase tracking-wider text-[#8A93A8] mt-1">проектов</span>
+                        <div className="bg-[#10121B] border border-[#272B3B] rounded-lg py-1 px-1.5 flex flex-col items-center justify-center text-center">
+                          <span className="text-base sm:text-lg font-bold text-[#C4B5FD] leading-none">{emp.allProjects.length}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-[#8A93A8] mt-0.5">проектов</span>
                         </div>
-                        <div className="bg-[#10121B] border border-[#272B3B] rounded-xl p-2.5 flex flex-col items-center justify-center text-center">
-                          <span className="text-xl sm:text-2xl font-bold text-emerald-300 leading-none">{emp.totalDocs}</span>
-                          <span className="text-[10px] uppercase tracking-wider text-[#8A93A8] mt-1">документов</span>
+                        <div className="bg-[#10121B] border border-[#272B3B] rounded-lg py-1 px-1.5 flex flex-col items-center justify-center text-center">
+                          <span className="text-base sm:text-lg font-bold text-emerald-300 leading-none">{emp.totalDocs}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-[#8A93A8] mt-0.5">документов</span>
                         </div>
-                        <div className="bg-[#10121B] border border-[#272B3B] rounded-xl p-2.5 flex flex-col items-center justify-center text-center">
-                          <span className="text-xl sm:text-2xl font-bold text-sky-300 leading-none">{emp.totalTasks}</span>
-                          <span className="text-[10px] uppercase tracking-wider text-[#8A93A8] mt-1">задач</span>
+                        <div className="bg-[#10121B] border border-[#272B3B] rounded-lg py-1 px-1.5 flex flex-col items-center justify-center text-center">
+                          <span className="text-base sm:text-lg font-bold text-sky-300 leading-none">{emp.totalTasks}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-[#8A93A8] mt-0.5">задач</span>
                         </div>
                       </div>
                     </button>
@@ -350,57 +397,82 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="border-t border-[#272B3B]/50 pt-5 bg-transparent">
-                  <h3 className="text-[#F2F4F8] font-semibold mb-4 text-base sm:text-lg flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                    Утилизация
-                  </h3>
-                  {isEmployeeView ? (
-                    <div className="max-w-[360px]">
-                      {(selectedEmployee?.utilization || []).length > 0 ? (
-                        <UtilizationChart data={selectedEmployee!.utilization} />
+                  <div className="flex flex-col 2xl:flex-row items-start gap-6 bg-transparent">
+                    <div className="w-full 2xl:w-[640px] shrink-0 bg-transparent">
+                      <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base sm:text-lg flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                        Утилизация
+                      </h3>
+                      {isEmployeeView ? (
+                        <div className="max-w-[360px]">
+                          {(selectedEmployee?.utilization || []).length > 0 ? (
+                            <UtilizationChart data={selectedEmployee!.utilization} />
+                          ) : (
+                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
+                          )}
+                        </div>
                       ) : (
-                        <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
+                        <div className="w-full bg-transparent space-y-2">
+                          <div className="flex justify-center">
+                            <div className="w-full max-w-[340px] bg-transparent">
+                              <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">Общая</div>
+                              {utilizationData.length > 0 ? <UtilizationChart data={utilizationData} /> : <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>}
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                            <div className="bg-transparent">
+                              <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">Административная деятельность</div>
+                              {utilizationAdminData.length > 0 ? <UtilizationChart data={utilizationAdminData} /> : <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>}
+                            </div>
+                            <div className="bg-transparent">
+                              <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">Проектная деятельность</div>
+                              {utilizationProjectData.length > 0 ? <UtilizationChart data={utilizationProjectData} /> : <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {isEmployeeView && (
+                        <div className="mt-4 bg-[#161822]/85 border border-[#272B3B] rounded-2xl p-3.5">
+                          <h4 className="font-semibold text-[#F2F4F8] text-xs sm:text-sm uppercase tracking-wider border-b border-[#272B3B] pb-2 mb-2.5">
+                            Внепроектные задачи <span className="text-[#9D89FF] font-normal">({selectedEmployee.nonProjectTasks.reduce((acc, t) => acc + t.count, 0)})</span>
+                          </h4>
+                          {selectedEmployee.nonProjectTasks.length === 0 ? (
+                            <p className="text-xs text-[#6F7891]">Нет внепроектных задач</p>
+                          ) : (
+                            <ul className="space-y-1.5 text-xs">
+                              {selectedEmployee.nonProjectTasks.map((t, i) => (
+                                <li key={i} className="bg-[#10121B]/80 px-2.5 py-1.5 rounded-lg flex justify-between items-start gap-2">
+                                  <div className="min-w-0">
+                                    <div className="text-[#E2E8F0] break-words">{t.name}</div>
+                                    {t.note && <div className="text-[#8A93A8] italic mt-0.5 break-words">{t.note}</div>}
+                                  </div>
+                                  <span className="font-bold text-[#C4B5FD] shrink-0">{t.count}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
                       )}
                     </div>
-                  ) : (
-                    <div className="w-full max-w-[780px] bg-transparent space-y-2">
-                      <div className="flex justify-center">
-                        <div className="w-full max-w-[360px] bg-transparent">
-                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">
-                            Общая
-                          </div>
-                          {utilizationData.length > 0 ? (
-                            <UtilizationChart data={utilizationData} />
-                          ) : (
-                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
-                          )}
-                        </div>
-                      </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-                        <div className="bg-transparent">
-                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">
-                            Административная деятельность
-                          </div>
-                          {utilizationAdminData.length > 0 ? (
-                            <UtilizationChart data={utilizationAdminData} />
-                          ) : (
-                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
-                          )}
-                        </div>
-                        <div className="bg-transparent">
-                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">
-                            Проектная деятельность
-                          </div>
-                          {utilizationProjectData.length > 0 ? (
-                            <UtilizationChart data={utilizationProjectData} />
-                          ) : (
-                            <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>
-                          )}
-                        </div>
-                      </div>
+                    <div className="flex-1 min-w-0 w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start pt-1">
+                      <CompactRankedList
+                        title="Проекты"
+                        items={(isEmployeeView ? selectedEmployee.allProjects : data.departmentProjects)
+                          .map((p) => ({ name: p.name, count: p.tasks.reduce((sum, t) => sum + t.count, 0) }))
+                          .filter((x) => x.count > 0)
+                          .sort((a, b) => b.count - a.count)}
+                      />
+                      <CompactRankedList
+                        title="Задачи"
+                        items={(isEmployeeView ? selectedEmployee.allTasks : data.departmentTasks)
+                          .filter((t) => t.count > 0)
+                          .map((t) => ({ name: t.name, count: t.count }))
+                          .sort((a, b) => b.count - a.count)}
+                      />
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -468,53 +540,80 @@ export default function DashboardPage() {
                 <button onClick={closeDeptModal} className="ml-auto text-white/80 hover:text-white text-2xl leading-none shrink-0">✕</button>
               </div>
             </div>
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mb-5 sm:mb-6 items-start">
-                <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-4">
-                  <h3 className="font-semibold text-[#F2F4F8] mb-3 border-b border-[#272B3B] pb-2 text-sm sm:text-base">Проекты {data.departmentProjects.length > 0 && <span className="text-[#9D89FF] font-normal">({data.departmentProjects.length})</span>}</h3>
-                  <div className="space-y-2">
-                    {data.departmentProjects.length === 0 && <p className="text-sm text-[#6F7891]">Нет проектов</p>}
-                    {data.departmentProjects.map((p, i) => (
-                      <div key={i}>
-                        <button onClick={() => setExpandedProject(expandedProject === p.name ? null : p.name)} className={`w-full text-left bg-[#10121B] px-3 py-2 rounded-xl border transition flex justify-between items-center gap-2 ${expandedProject === p.name ? "border-[#7700FF] bg-[#7700FF]/15" : "border-[#272B3B] hover:border-[#7700FF]/50"}`}>
-                          <span className="text-sm text-[#E2E8F0] truncate min-w-0" title={p.name}>{p.name}</span>
-                          <span className="text-[#9D89FF] text-xs shrink-0">{expandedProject === p.name ? "▲" : "▼"}</span>
-                        </button>
-                        {expandedProject === p.name && (
-                          <div className="mt-1.5 ml-3 pl-3 border-l-2 border-[#7700FF] bg-[#1A1D2B] rounded-r-xl p-2.5 text-xs animate-slide-down">
-                            <div className="font-semibold text-[#C4B5FD] mb-1.5">Задачи на проекте:</div>
-                            {p.tasks.length > 0 ? (<ul className="space-y-1">{p.tasks.map((t, j) => (<li key={j} className="flex justify-between items-start gap-2"><span className="text-[#CBD5E1] break-words min-w-0">• {t.name}</span><span className="text-[#A78BFA] font-medium shrink-0">{t.count}</span></li>))}</ul>) : (<p className="text-[#6F7891] italic">Только стоп-задачи</p>)}
-                          </div>
-                        )}
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+              <div className="flex flex-col xl:flex-row items-start gap-6">
+                <div className="w-full xl:w-[640px] shrink-0 space-y-4">
+                  <div className="bg-[#161822]/70 border border-[#272B3B] rounded-2xl p-4">
+                    <h3 className="text-[#F2F4F8] font-semibold mb-3 text-base flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                      Утилизация отдела
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex justify-center">
+                        <div className="w-full max-w-[340px]">
+                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">Общая</div>
+                          {utilizationData.length > 0 ? <UtilizationChart data={utilizationData} /> : <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>}
+                        </div>
                       </div>
-                    ))}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                        <div>
+                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">Административная деятельность</div>
+                          {utilizationAdminData.length > 0 ? <UtilizationChart data={utilizationAdminData} /> : <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>}
+                        </div>
+                        <div>
+                          <div className="text-xs uppercase tracking-wider text-[#A1A8BE] font-semibold text-center mb-0.5">Проектная деятельность</div>
+                          {utilizationProjectData.length > 0 ? <UtilizationChart data={utilizationProjectData} /> : <p className="text-[#6F7891] text-sm py-6 text-center">Нет данных</p>}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-4">
+                    <h3 className="font-semibold text-[#F2F4F8] mb-3 border-b border-[#272B3B] pb-2 text-sm sm:text-base">
+                      Внепроектные задачи {data.departmentNonProjectTasks.length > 0 && (
+                        <span className="text-[#9D89FF] font-normal">({data.departmentNonProjectTasks.reduce((s, t) => s + t.count, 0)})</span>
+                      )}
+                    </h3>
+                    {data.departmentNonProjectTasks.length === 0 ? (
+                      <p className="text-sm text-[#6F7891]">Нет внепроектных задач</p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {data.departmentNonProjectTasks.map((t, i) => (
+                          <li key={i} className="bg-[#10121B] p-3 rounded-xl border border-[#272B3B] text-xs">
+                            <div className="flex justify-between items-start gap-2">
+                              <div className="flex-1 min-w-0">
+                                <div className="text-sm text-[#E2E8F0] break-words">{t.name}</div>
+                                {t.note && <div className="text-xs text-[#8A93A8] mt-1 italic break-words">{t.note}</div>}
+                              </div>
+                              <span className="font-bold text-[#C4B5FD] bg-[#7700FF]/20 border border-[#7700FF]/40 px-2 py-0.5 rounded-md text-xs shrink-0">{t.count}</span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
-                <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-4">
-                  <h3 className="font-semibold text-[#F2F4F8] mb-3 border-b border-[#272B3B] pb-2 text-sm sm:text-base">Задачи {data.departmentTasks.length > 0 && <span className="text-[#9D89FF] font-normal">({data.departmentTasks.length})</span>}</h3>
-                  <div className="space-y-2">
-                    {data.departmentTasks.length === 0 && <p className="text-sm text-[#6F7891]">Нет задач</p>}
-                    {data.departmentTasks.map((t, i) => (
-                      <div key={i}>
-                        <button onClick={() => setExpandedTask(expandedTask === t.name ? null : t.name)} className={`w-full text-left bg-[#10121B] px-3 py-2 rounded-xl border transition flex justify-between items-center gap-2 ${expandedTask === t.name ? "border-[#7700FF] bg-[#7700FF]/15" : "border-[#272B3B] hover:border-[#7700FF]/50"}`}>
-                          <span className="text-sm text-[#E2E8F0] truncate min-w-0" title={t.name}>{t.name}</span>
-                          <span className="text-[#9D89FF] text-xs shrink-0">{expandedTask === t.name ? "▲" : "▼"}</span>
-                        </button>
-                        {expandedTask === t.name && (
-                          <div className="mt-1.5 ml-3 pl-3 border-l-2 border-[#7700FF] bg-[#1A1D2B] rounded-r-xl p-2.5 text-xs animate-slide-down">
-                            <div className="font-semibold text-[#C4B5FD] mb-1.5">Выполнялась на проектах:</div>
-                            {t.projects.length > 0 ? (<ul className="space-y-1">{t.projects.map((p, j) => (<li key={j} className="flex justify-between items-start gap-2"><span className="text-[#CBD5E1] break-words min-w-0">• {p.name}</span>{p.count > 1 && <span className="text-[#A78BFA] font-medium shrink-0">×{p.count}</span>}</li>))}</ul>) : (<p className="text-[#6F7891] italic">Только внепроектная</p>)}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-4">
-                  <h3 className="font-semibold text-[#F2F4F8] mb-3 border-b border-[#272B3B] pb-2 text-sm sm:text-base">Внепроектные задачи {data.departmentNonProjectTasks.length > 0 && <span className="text-[#9D89FF] font-normal">({data.departmentNonProjectTasks.reduce((s, t) => s + t.count, 0)})</span>}</h3>
-                  {data.departmentNonProjectTasks.length === 0 ? (<p className="text-sm text-[#6F7891]">Нет внепроектных задач</p>) : (<ul className="space-y-2">{data.departmentNonProjectTasks.map((t, i) => (<li key={i} className="bg-[#10121B] p-3 rounded-xl border border-[#272B3B] text-xs"><div className="flex justify-between items-start gap-2"><div className="flex-1 min-w-0"><div className="text-sm text-[#E2E8F0] break-words">{t.name}</div>{t.note && <div className="text-xs text-[#8A93A8] mt-1 italic break-words">{t.note}</div>}</div>{t.count > 1 && <span className="font-bold text-[#C4B5FD] bg-[#7700FF]/20 border border-[#7700FF]/40 px-2 py-0.5 rounded-md text-xs shrink-0">×{t.count}</span>}</div></li>))}</ul>)}
+
+                <div className="flex-1 min-w-0 w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <CompactRankedList
+                    title="Проекты"
+                    initialLimit={12}
+                    items={data.departmentProjects
+                      .map((p) => ({ name: p.name, count: p.tasks.reduce((sum, t) => sum + t.count, 0) }))
+                      .filter((x) => x.count > 0)
+                      .sort((a, b) => b.count - a.count)}
+                  />
+                  <CompactRankedList
+                    title="Задачи"
+                    initialLimit={12}
+                    items={data.departmentTasks
+                      .filter((t) => t.count > 0)
+                      .map((t) => ({ name: t.name, count: t.count }))
+                      .sort((a, b) => b.count - a.count)}
+                  />
                 </div>
               </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-4 shadow-sm"><h3 className="font-semibold mb-3 sm:mb-4 text-center text-[#F2F4F8] text-sm sm:text-base">Выполнение задач</h3><StatusChart data={data.departmentCharts.status} /></div>
                 <div className="bg-[#161822] border border-[#272B3B] rounded-2xl p-4 shadow-sm"><h3 className="font-semibold mb-3 sm:mb-4 text-center text-[#F2F4F8] text-sm sm:text-base">Типы документов</h3><DocTypeChart data={data.departmentCharts.docTypes} /></div>
