@@ -1,4 +1,5 @@
 generator client {
+  engineType = "client"
   provider = "prisma-client"
   output   = "../app/generated/prisma"
   compilerBuild = "small"
